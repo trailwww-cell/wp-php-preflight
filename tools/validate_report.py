@@ -11,6 +11,10 @@ from jsonschema import Draft202012Validator, ValidationError
 SCHEMA = Path(__file__).resolve().parents[1] / "docs/report.schema.json"
 
 
+class ReportMismatch(ValueError):
+    """Only fixed messages may reach stderr. Never include report contents."""
+
+
 def version(text):
     if not re.fullmatch(r"[0-9]{1,3}\.[0-9]{1,3}(?:\.[0-9]{1,3})?", text):
         return None
@@ -24,11 +28,11 @@ def validate(report, target, runtime, schema=SCHEMA):
     Draft202012Validator(contract).validate(report)
     requested = version(target)
     if requested is None or version(report["target"]) != requested:
-        raise ValueError("target mismatch")
+        raise ReportMismatch("target mismatch")
     if report["runtime"] != runtime:
-        raise ValueError("runtime mismatch")
+        raise ReportMismatch("runtime mismatch")
     if sum(item["type"] == "core" for item in report["items"]) != 1:
-        raise ValueError("expected exactly one WordPress core entry")
+        raise ReportMismatch("expected exactly one WordPress core entry")
     counts = dict.fromkeys(report["summary"], 0)
     for item in report["items"]:
         minimum = version(item["minimum"])
@@ -39,10 +43,10 @@ def validate(report, target, runtime, schema=SCHEMA):
         else:
             status = "meets_minimum"
         if item["status"] != status:
-            raise ValueError("inconsistent item status")
+            raise ReportMismatch("inconsistent item status")
         counts[status] += 1
     if counts != report["summary"]:
-        raise ValueError("inconsistent summary")
+        raise ReportMismatch("inconsistent summary")
     return 2 if counts["below_minimum"] else 3 if counts["unknown"] else 0
 
 
@@ -50,7 +54,7 @@ def whole_number(token):
     # The only numbers in this format are the schema version and item counts.
     value = Decimal(token)
     if value != value.to_integral_value() or not 0 <= value <= sys.maxsize:
-        raise ValueError("invalid report number")
+        raise ReportMismatch("invalid report number")
     return int(value)
 
 
@@ -58,15 +62,22 @@ def unique_keys(pairs):
     result = {}
     for key, value in pairs:
         if key in result:
-            raise ValueError("duplicate key")
+            raise ReportMismatch("duplicate key")
         result[key] = value
     return result
 
 
 def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--runtime", required=True, choices=["web", "cli", "demo"])
-    parser.add_argument("--target", required=True)
+    parser = argparse.ArgumentParser(
+        description=__doc__,
+        epilog="Exit codes: 0 declared minimums met, 1 invalid input, "
+               "2 below minimum, 3 unknown minimums without blockers. "
+               "Example (returns 2): python tools/validate_report.py "
+               "--runtime demo --target 8.3 docs/example.json",
+    )
+    parser.add_argument("--runtime", required=True, choices=["web", "cli", "demo"],
+                        help="Expected source: dashboard (web), WP-CLI (cli), or sample (demo)")
+    parser.add_argument("--target", required=True, help="Expected PHP version, e.g. 8.3 or 8.3.12")
     parser.add_argument("file", help="JSON file or - for stdin")
     try:
         args = parser.parse_args()
@@ -76,8 +87,11 @@ def main():
         raw = sys.stdin.buffer.read() if args.file == "-" else Path(args.file).read_bytes()
         data = json.loads(raw, object_pairs_hook=unique_keys, parse_float=whole_number)
         code = validate(data, args.target, args.runtime)
+    except ReportMismatch as exc:
+        print(f"Invalid report: {exc}.", file=sys.stderr)
+        return 1
     except (OSError, ValueError, InvalidOperation, ValidationError, RecursionError):
-        print("Invalid report, inconsistent results or unexpected target/runtime.", file=sys.stderr)
+        print("Invalid report: cannot read JSON or schema validation failed.", file=sys.stderr)
         return 1
     print(json.dumps({"runtime": data["runtime"], "target": data["target"], "summary": data["summary"]}))
     return code
