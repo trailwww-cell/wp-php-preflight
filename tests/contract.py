@@ -42,3 +42,14 @@ plugin = {**core, "type": "plugin"}
 for rows in [[plugin], [core, core]]:
     summary = {"below_minimum": 0, "unknown": 0, "meets_minimum": len(rows)}
     check({**sample, "items": rows, "summary": summary}, 1)
+
+
+# A fresh Python environment should still explain the command and dependencies.
+isolated = [sys.executable, "-S", str(ROOT / "tools/validate_report.py")]
+help_run = subprocess.run([*isolated, "--help"], capture_output=True)
+assert help_run.returncode == 0 and b"Exit codes" in help_run.stdout
+missing = subprocess.run(
+    [*isolated, "--runtime", "demo", "--target", "8.3", "-"], input=b"", capture_output=True
+)
+assert missing.returncode == 1 and not missing.stdout
+assert b"pip install jsonschema" in missing.stderr and b"Traceback" not in missing.stderr

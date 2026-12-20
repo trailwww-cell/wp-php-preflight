@@ -6,8 +6,6 @@ import sys
 from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
-from jsonschema import Draft202012Validator, ValidationError
-
 SCHEMA = Path(__file__).resolve().parents[1] / "docs/report.schema.json"
 
 
@@ -23,6 +21,8 @@ def version(text):
 
 
 def validate(report, target, runtime, schema=SCHEMA):
+    from jsonschema import Draft202012Validator
+
     contract = json.loads(schema.read_text(encoding="utf-8"))
     Draft202012Validator.check_schema(contract)
     Draft202012Validator(contract).validate(report)
@@ -83,6 +83,14 @@ def main():
         args = parser.parse_args()
     except SystemExit as exc:
         return 1 if exc.code else 0
+    try:
+        from jsonschema import ValidationError
+    except ModuleNotFoundError as exc:
+        if exc.name != "jsonschema":
+            raise
+        print("Missing jsonschema. In this Python environment run "
+              "python -m pip install jsonschema==4.26.0", file=sys.stderr)
+        return 1
     try:
         raw = sys.stdin.buffer.read() if args.file == "-" else Path(args.file).read_bytes()
         data = json.loads(raw, object_pairs_hook=unique_keys, parse_float=whole_number)
