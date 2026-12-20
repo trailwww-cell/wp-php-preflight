@@ -62,6 +62,23 @@ def main():
         wp("core", "install", "--url=http://localhost", "--title=Sample",
            "--admin_user=fixture", "--admin_email=fixture@example.invalid", "--skip-email")
         wp("plugin", "activate", "wp-php-preflight")
+        wp("user", "create", "editor_fixture", "editor@example.invalid", "--role=editor")
+        docker("cp", str(ROOT / "tests/dashboard.php"), site + ":/tmp/dashboard.php")
+        for login, allowed in [("editor_fixture", False), ("fixture", True)]:
+            state = json.loads(docker("exec", site, "php", "/tmp/dashboard.php", login))
+            assert state["before"] is False
+            for key in ("registered", "root", "script", "style"):
+                assert state[key] is allowed, (login, key)
+            if not allowed:
+                assert not state["inline"]
+                continue
+            inline, = state["inline"]
+            prefix = "window.wppfSnapshot = "
+            assert inline.startswith(prefix) and inline.endswith(";")
+            snapshot = json.loads(inline[len(prefix):-1])
+            assert any(x["name"] == "WP PHP Preflight" for x in snapshot["items"])
+            assert {x["type"] for x in snapshot["items"]} >= {"core", "plugin", "theme"}
+        print("Dashboard hooks and editor/admin asset visibility passed")
         command = ("php-preflight", "check")
         wp(*command, "--target=invalid", expected=1)
         for target, code in [("8.5", 0), ("7.0", 2), ("8.5", 3)]:
