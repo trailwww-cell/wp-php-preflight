@@ -44,11 +44,15 @@
 #wppf .logs input[type=file] {display:block;max-width:100%;width:100%;margin:8px 0;font-size:13px}
 #wppf .logs img {width:100%;height:auto}
 @media print {#wppf .logs input[type=file] {display:none!important}}
+#wppf canvas {max-width:100%;height:auto;display:block;margin:auto}
+#wppf .difference {padding:14px;background:#f3f7fa;border-radius:8px}
+#wppf button:disabled {opacity:.55;cursor:default}
 </style>
 <body style="background:#edf3f6"><nav style="max-width:960px;margin:18px auto;text-align:center;font:600 15px system-ui">
 <a style="color:#086651" href="https://github.com/trailwww-cell/wp-php-preflight">★ Star on GitHub</a>
  &nbsp; · &nbsp;
 <a style="color:#086651" href="https://github.com/trailwww-cell/wp-php-preflight/releases/latest">Download / ダウンロード</a>
+ &nbsp; · &nbsp; <a style="color:#086651" href="https://github.com/trailwww-cell/wp-php-preflight/blob/main/docs/agents.md">AI / WP-CLI</a>
 </nav><style>@media print{nav{display:none}}</style>
 <main id="wppf"></main>
 <script>
@@ -78,8 +82,32 @@ window.wppfSnapshot = {
     const active = new Set(after.map(x => x.toLowerCase()));
     return before.filter(x => !active.has(x.toLowerCase()));
   }
+  function report(snapshot, target) {
+    if (version(target) === null) throw Error('Invalid target');
+    const keys = ['below_minimum','unknown','meets_minimum'];
+    const summary = {below_minimum:0, unknown:0, meets_minimum:0};
+    const items = snapshot.items.map(({type,name,version,minimum}) => {
+      const result = keys[status(minimum,target)];
+      summary[result]++;
+      return {type,name,version,minimum,status:result};
+    });
+    return {schema_version:1, scope:'declared_php_minimums', runtime:snapshot.demo?'demo':'web',
+      php:snapshot.php,target,summary,items};
+  }
+  function comparePixels(a,b) {
+    let changed = 0;
+    for (let i=0; i<a.length; i+=4) {
+      const different = Math.max(Math.abs(a[i]-b[i]), Math.abs(a[i+1]-b[i+1]), Math.abs(a[i+2]-b[i+2])) > 16;
+      if (different) changed++;
+      const gray = 190 + Math.round((a[i]+a[i+1]+a[i+2])/12);
+      a[i] = different ? 203 : gray;
+      a[i+1] = different ? 24 : gray;
+      a[i+2] = different ? 85 : gray;
+    }
+    return changed;
+  }
   if (typeof document === 'undefined') {
-    module.exports = { status, version, issues, missing };
+    module.exports = { status, version, issues, missing, report, comparePixels };
     return;
   }
   const data = window.wppfSnapshot;
@@ -138,9 +166,18 @@ window.wppfSnapshot = {
       } finally { file.value = ''; }
     };
     el('button',t('Print / PDF','印刷・PDF'),actions,'control primary').onclick = () => window.print();
+    const exportReport = el('button',t('Export JSON','診断JSONを保存'),actions,'control');
+    exportReport.onclick = () => {
+      const link = document.createElement('a');
+      link.download = 'php-preflight.json';
+      link.href = URL.createObjectURL(new Blob([JSON.stringify(report(data,target),null,2)],{type:'application/json'}));
+      link.click();
+      setTimeout(() => URL.revokeObjectURL(link.href),1000);
+    };
     const result = el('div','',root);
     function update() {
       result.replaceChildren();
+      exportReport.disabled = version(target) === null;
       if (version(target) === null) {
         el('p',t('Enter a version such as 8.3 or 8.3.12.','8.3 または 8.3.12 の形式で入力してください。'),result);
         return;
@@ -205,6 +242,51 @@ window.wppfSnapshot = {
         render();
       };
     });
+    if (data.demo && !shots.some(Boolean)) {
+      el('button',t('Try a sample layout change','表示の変化をサンプルで試す'),root,'control').onclick = async () => {
+        const pair = await Promise.all([0,1].map(i => new Promise(resolve => {
+          const c = document.createElement('canvas');
+          c.width=480; c.height=200;
+          const ctx=c.getContext('2d');
+          ctx.fillStyle='#edf3f6'; ctx.fillRect(0,0,480,200);
+          ctx.fillStyle='#172e3c'; ctx.font='bold 26px sans-serif'; ctx.fillText('Example store',24,56);
+          ctx.fillStyle='#086651'; ctx.fillRect(24+120*i,110,180,52);
+          ctx.fillStyle='white'; ctx.font='18px sans-serif'; ctx.fillText('Checkout',68+120*i,142);
+          c.toBlob(resolve);
+        })));
+        if (shots.some(Boolean) || !pair.every(Boolean)) return;
+        pair.forEach((blob,i)=>{ shots[i]=URL.createObjectURL(blob); });
+        render();
+      };
+    }
+    if (shots.every(Boolean)) {
+      const diff = el('section','',root,'difference');
+      const images = [...gallery.querySelectorAll('img')];
+      Promise.all(images.map(img=>img.decode())).then(() => {
+        if (!diff.isConnected) return;
+        const [a,b] = images;
+        const w=a.naturalWidth, h=a.naturalHeight;
+        if (w!==b.naturalWidth || h!==b.naturalHeight || w*h>12000000 || Math.max(w,h)>16384) {
+          el('p',t('Use equal sizes up to 12 MP and 16384 px per side.','同じ寸法で1200万画素以内・各辺16384px以内の画像を選んでください。'),diff);
+          return;
+        }
+        const canvas = document.createElement('canvas');
+        canvas.width=w; canvas.height=h;
+        const ctx=canvas.getContext('2d',{willReadFrequently:true});
+        const pixels=img=>{
+          ctx.fillStyle='white'; ctx.fillRect(0,0,w,h);
+          ctx.drawImage(img,0,0);
+          return ctx.getImageData(0,0,w,h);
+        };
+        const mask=pixels(a);
+        const n=comparePixels(mask.data,pixels(b).data);
+        ctx.putImageData(mask,0,0);
+        el('b',t('Changed pixels','変化した画素')+'  '+n+' / '+(w*h)+'  ('+(100*n/(w*h)).toFixed(2)+'%)',diff);
+        el('p',t('Pink marks RGB differences over 16 on any channel. Changes can include dynamic content.',
+          'いずれかのRGB値が16を超えて変化した箇所をピンクで表示。動的コンテンツの変化も含みます。'),diff);
+        if (n) diff.append(canvas);
+      }).catch(()=>el('p',t('Image comparison unavailable.','画像を比較できません。'),diff));
+    }
     el('h2',t('PHP log comparison','PHP ログの比較'),root);
     el('p',t('Optional. Paste equal time windows. Only counts appear in print. Changing language, baseline or images clears pasted text but keeps counts.',
       '任意です。同じ長さの期間で比較してください。印刷には件数のみ表示されます。言語・記録・画像の変更で入力欄は空になり、件数は残ります。'),root);

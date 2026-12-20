@@ -1,0 +1,101 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "WP PHP Preflight report v1",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "scope",
+    "runtime",
+    "php",
+    "target",
+    "summary",
+    "items"
+  ],
+  "properties": {
+    "schema_version": {
+      "const": 1
+    },
+    "scope": {
+      "const": "declared_php_minimums"
+    },
+    "runtime": {
+      "enum": [
+        "cli",
+        "web",
+        "demo"
+      ]
+    },
+    "php": {
+      "type": "string"
+    },
+    "target": {
+      "type": "string",
+      "pattern": "^[0-9]{1,3}\\.[0-9]{1,3}(\\.[0-9]{1,3})?$"
+    },
+    "summary": {
+      "type": "object",
+      "required": [
+        "below_minimum",
+        "unknown",
+        "meets_minimum"
+      ],
+      "properties": {
+        "below_minimum": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unknown": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "meets_minimum": {
+          "type": "integer",
+          "minimum": 0
+        }
+      },
+      "additionalProperties": false
+    },
+    "items": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": [
+          "type",
+          "name",
+          "version",
+          "minimum",
+          "status"
+        ],
+        "properties": {
+          "type": {
+            "enum": [
+              "core",
+              "theme",
+              "plugin",
+              "mu"
+            ]
+          },
+          "name": {
+            "type": "string"
+          },
+          "version": {
+            "type": "string"
+          },
+          "minimum": {
+            "type": "string"
+          },
+          "status": {
+            "enum": [
+              "below_minimum",
+              "unknown",
+              "meets_minimum"
+            ]
+          }
+        },
+        "additionalProperties": false
+      }
+    }
+  },
+  "additionalProperties": false
+}
