@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>WP PHP Preflight · Sample report</title>
+<link rel="stylesheet" href="../assets/style.css">
+<body style="background:#edf3f6"><main id="wppf"></main>
+<script>
+window.wppfSnapshot = {
+  demo:true, locale:location.hash === '#ja' ? 'ja' : 'en', php:'8.3.12',date:'2026-06-10 10:00 UTC',
+  extensions:['curl','mbstring','mysqli'],
+  before:{php:'7.4.33',date:'2026-06-10 09:00 UTC', extensions:['curl','imagick','mysqli','mbstring']},
+  items:[
+    {type:'core',name:'WordPress',version:'6.8',minimum:'7.2.24'},
+    {type:'plugin',name:'Sample Booking',version:'2.4',minimum:'8.4'},
+    {type:'plugin',name:'Custom Forms',version:'1.0',minimum:''},
+    {type:'theme',name:'Sample Studio',version:'3.2',minimum:'8.1'}
+  ]
+};
+</script><script src="../assets/app.js"></script></body></html>

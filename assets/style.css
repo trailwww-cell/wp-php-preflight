@@ -1,0 +1,43 @@
+#wppf {max-width:960px;margin:24px auto;background:#fff;color:#172e3c;font:15px/1.55 system-ui,sans-serif;padding:clamp(16px,4vw,46px);border-radius:18px;box-shadow:0 12px 44px #1525360c}
+#wppf * {box-sizing:border-box}
+#wppf header,#wppf .actions {display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+#wppf header {justify-content:space-between;color:#086651;letter-spacing:2px;font-size:12px}
+#wppf h1 {font-size:clamp(26px,4vw,40px);line-height:1.2;letter-spacing:-.03em;font-weight:750;margin:22px 0 0;color:inherit}
+#wppf h2 {font-size:20px;margin:28px 0 4px}
+#wppf p {color:#496071;font-size:14px;margin:8px 0 20px}
+#wppf button,#wppf input:not([hidden]),#wppf textarea {background:white;border:1px solid #bbcbd4;color:inherit;padding:9px 12px;border-radius:8px;font:inherit}
+#wppf button {cursor:pointer;font-size:14px;font-weight:600}
+#wppf button:hover {border-color:#00745c}
+#wppf .primary {background:#086651;color:white;border-color:#086651}
+#wppf input:not([hidden]) {width:100px;font-weight:bold}
+#wppf .actions label {margin-right:auto}
+#wppf .cards,#wppf .logs {display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:24px 0 16px}
+#wppf .cards div {padding:16px;border-radius:12px;font-weight:600}
+#wppf .cards b {display:block;font-size:32px;line-height:1.2}
+#wppf .s0 {background:#ffebe6;color:#a33323}
+#wppf .s1 {background:#fff4d6;color:#865200}
+#wppf .s2 {background:#dcf6ed;color:#00634c}
+#wppf table {width:100%;border-collapse:collapse;text-align:left;font-size:14px;overflow-wrap:anywhere}
+#wppf td,#wppf th {padding:12px 8px;border-bottom:1px solid #dde6eb}
+#wppf th {background:#f3f7fa}
+#wppf td span {padding:4px 8px;border-radius:6px;font-weight:600;display:inline-block}
+#wppf small {display:block;text-transform:uppercase;color:#567080;font-size:10px;letter-spacing:1px}
+#wppf .logs {grid-template-columns:1fr 1fr}
+#wppf textarea {display:block;width:100%;margin-top:8px}
+@media(max-width:600px){
+#wppf {margin:0 auto}
+#wppf .cards div,#wppf td,#wppf th {padding:6px 3px;font-size:12px}
+#wppf .cards {gap:4px}
+#wppf td span {padding:3px}
+#wppf .logs {grid-template-columns:1fr}
+}
+@media print {
+#adminmenumain,#wpadminbar,#wpfooter,#wppf .control,.notice,#screen-meta-links {display:none!important}
+#wpcontent,#wpbody-content {margin:0!important;padding:0!important}
+#wppf {margin:0;padding:0;box-shadow:none}
+#wppf tr,#wppf .cards {break-inside:avoid}
+}
+#wppf .logs > * {min-width:0}
+#wppf .logs input[type=file] {display:block;max-width:100%;width:100%;margin:8px 0;font-size:13px}
+#wppf .logs img {width:100%;height:auto}
+@media print {#wppf .logs input[type=file] {display:none!important}}
