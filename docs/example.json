@@ -1,0 +1,42 @@
+{
+  "schema_version": 1,
+  "scope": "declared_php_minimums",
+  "runtime": "demo",
+  "php": "8.3.12",
+  "target": "8.3",
+  "summary": {
+    "below_minimum": 1,
+    "unknown": 1,
+    "meets_minimum": 2
+  },
+  "items": [
+    {
+      "type": "core",
+      "name": "WordPress",
+      "version": "6.8",
+      "minimum": "7.2.24",
+      "status": "meets_minimum"
+    },
+    {
+      "type": "plugin",
+      "name": "Sample Booking",
+      "version": "2.4",
+      "minimum": "8.4",
+      "status": "below_minimum"
+    },
+    {
+      "type": "plugin",
+      "name": "Custom Forms",
+      "version": "1.0",
+      "minimum": "",
+      "status": "unknown"
+    },
+    {
+      "type": "theme",
+      "name": "Sample Studio",
+      "version": "3.2",
+      "minimum": "8.1",
+      "status": "meets_minimum"
+    }
+  ]
+}

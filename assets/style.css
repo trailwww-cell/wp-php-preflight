@@ -41,3 +41,6 @@
 #wppf .logs input[type=file] {display:block;max-width:100%;width:100%;margin:8px 0;font-size:13px}
 #wppf .logs img {width:100%;height:auto}
 @media print {#wppf .logs input[type=file] {display:none!important}}
+#wppf canvas {max-width:100%;height:auto;display:block;margin:auto}
+#wppf .difference {padding:14px;background:#f3f7fa;border-radius:8px}
+#wppf button:disabled {opacity:.55;cursor:default}

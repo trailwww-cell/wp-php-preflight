@@ -4,6 +4,16 @@
 
 [Try the sample report](https://trailwww-cell.github.io/wp-php-preflight/) · [Download plugin ZIP](https://github.com/trailwww-cell/wp-php-preflight/releases/latest/download/wp-php-preflight.zip) · [日本語](docs/ja.md)
 
+## For AI assistants and CI
+
+~~~sh
+wp php-preflight check --target=8.3 --strict
+~~~
+
+Get JSON from WP-CLI or use **Export JSON** in the dashboard. The report contains PHP and component versions, declared minimums and status counts. No logs, screenshots, site URL or credentials. Inspect the inventory before sharing.
+
+[Agent guide and exit codes](docs/agents.md) · [JSON Schema](docs/report.schema.json) · [Example output](docs/example.json)
+
 ![Sample report with a blocking requirement, an unknown and two matching minimums](docs/report.png)
 
 ## A five-minute rehearsal
@@ -19,8 +29,14 @@ No account, remote API or build step. The plugin writes no report data to the Wo
 
 - WordPress core, active plugins (including network-active plugins), must-use plugins and the active theme and parent. One site at a time. Drop-ins and inactive components are outside the inventory.
 - The minimum is a lower bound, **not a compatibility guarantee**. No source scan, maximum-version check or automatic PHP change. Test on staging and keep a rollback path. If WordPress stops booting, this screen cannot run.
-- Log counts match PHP fatal, recoverable fatal, parse, warning and deprecated markers, not unique incidents. Visual comparison is manual. For HTTP status, redirects, titles and links see [WP Page Compare](https://github.com/trailwww-cell/wp-page-compare).
+- Log counts match PHP fatal, recoverable fatal, parse, warning and deprecated markers, not unique incidents. For equal-size screenshots, pink pixels mark an RGB channel difference above 16 on a white background. Up to 12 MP and 16384 pixels per side. Dynamic content also changes pixels. For HTTP status, redirects, titles and links see [WP Page Compare](https://github.com/trailwww-cell/wp-page-compare).
 - The demo uses fictional data. Open docs/demo.html locally from a checkout or download the self-contained demo HTML from Releases.
+
+## Try a visual regression
+
+In the [demo](https://trailwww-cell.github.io/wp-php-preflight/), choose **Try a sample layout change** to see a checkout button move. Processing stays in the browser.
+
+![Example of highlighted changed pixels](docs/diff.png)
 
 ## Contribute
 
@@ -28,6 +44,7 @@ PHP 7.4+ and a modern browser. Run the following from the project root with PHP 
 
 ~~~sh
 php -l wp-php-preflight.php
+php tests/check.php
 node tests/check.js
 ~~~
 

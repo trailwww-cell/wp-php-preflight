@@ -11,3 +11,4 @@ jobs:
           persist-credentials: false
       - run: php -l wp-php-preflight.php
       - run: node tests/check.js
+      - run: php tests/check.php
