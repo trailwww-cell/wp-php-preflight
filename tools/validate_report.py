@@ -26,6 +26,8 @@ def validate(report, target, runtime, schema=SCHEMA):
         raise ValueError("target mismatch")
     if report["runtime"] != runtime:
         raise ValueError("runtime mismatch")
+    if sum(item["type"] == "core" for item in report["items"]) != 1:
+        raise ValueError("expected exactly one WordPress core entry")
     counts = dict.fromkeys(report["summary"], 0)
     for item in report["items"]:
         minimum = version(item["minimum"])

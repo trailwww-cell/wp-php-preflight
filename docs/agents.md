@@ -21,6 +21,16 @@ The check requests no configuration changes. WP-CLI boots WordPress and other pl
 - Summarize remaining staging tests and rollback readiness separately. Never approve a production upgrade solely from this report.
 - Default exit 0 indicates a generated report, even if it contains blockers. Append --strict for CI. Strict exit 2 means at least one blocker. Exit 3 means unknown requirements without blockers. Exit 0 means all declared minimums are met. Interpret 2 and 3 only with valid matching JSON. Treat any other failure as a failed check.
 
+## Check a saved report locally
+
+In a [repository checkout](https://github.com/trailwww-cell/wp-php-preflight), use Python 3.10+ with jsonschema 4.26.0. Run the following from the checkout root. For a WP-CLI export replace web with cli. A dash in place of the filename reads stdin.
+
+~~~sh
+python tools/validate_report.py --runtime web --target 8.3 php-preflight.json
+~~~
+
+The validator checks the schema, exactly one core entry, the requested runtime and target, the per-item decisions and summary totals. Its stdout contains only runtime, target and counts. Exit 1 means invalid input or a failed check. For valid reports it uses the strict exit codes above. The check cannot establish authenticity or detect every omitted plugin.
+
 ## Suggested user request
 
 "Review my WP PHP Preflight JSON for PHP 8.3. Group blockers and missing requirements, explain which component needs attention first, and suggest staging tests. Do not change my site."
@@ -28,3 +38,5 @@ The check requests no configuration changes. WP-CLI boots WordPress and other pl
 ## 日本語
 
 管理画面で「診断JSONを保存」を押し、必要に応じて製品名・バージョンを確認してからAIに渡します。「PHP 8.3への更新を検討中です。要件不足と情報不足を分けて、対応順とテスト項目を日本語でまとめてください。サイトの変更はしないでください」と依頼できます。デモの結果は架空です。CLI版とWeb版のPHPが違う場合があります。
+
+リポジトリの tools/validate_report.py を使うと、WordPress に接続せず診断結果を検証できます。管理画面なら web、コマンド出力なら cli を指定します。本体の項目がない場合や重複する場合、集計が合っていても入力不正として扱います。
