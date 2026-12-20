@@ -68,7 +68,12 @@ python -m pip install jsonschema==4.26.0
 python tests/contract.py
 python tools/build.py
 python tests/cli.py
+python -m pip install playwright==1.64.1
+python -m playwright install chromium
+python tests/browser.py
 ~~~
+
+The offline browser test exercises the standalone demo and the packaged JavaScript and CSS with synthetic dashboard data. It checks JSON exports, language switching, visual differences and log visibility in print.
 
 The builder writes an uploadable ZIP and a self-contained HTML demo to dist/. It normalizes text line endings and ZIP timestamps. The integration test boots a disposable WordPress installation from the packaged plugin, checks normal and strict JSON output, and exercises all four exit codes. Docker downloads the WordPress, WP-CLI and MariaDB images on first use. The test publishes no ports and removes its containers, volumes and internal network on exit.
 

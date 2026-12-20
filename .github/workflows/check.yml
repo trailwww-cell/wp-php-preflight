@@ -12,7 +12,8 @@ jobs:
       - run: php -l wp-php-preflight.php
       - run: node tests/check.js
       - run: php tests/check.php
-      - run: python3 -m pip install jsonschema==4.26.0
+      - run: python3 -m pip install jsonschema==4.26.0 playwright==1.64.1
       - run: python3 tests/contract.py
       - run: python3 tools/build.py
+      - run: python3 tests/browser.py
       - run: python3 tests/cli.py
