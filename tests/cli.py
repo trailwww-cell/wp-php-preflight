@@ -112,6 +112,11 @@ def main():
             assert validate(web, target, "web", path / "docs/report.schema.json") == code
             args = (*command, "--target=" + target)
             result = json.loads(wp(*args, "--strict", expected=code))
+            if code == 0:
+                # Dashboard access is role-gated. WP-CLI relies on authorized shell access.
+                scoped = wp("--url=http://localhost", "--user=editor_fixture", *args)
+                assert json.loads(scoped) == result
+                assert "http://localhost" not in scoped
             assert json.loads(wp(*args)) == result
             assert json.loads(wp(*args, "--no-strict")) == result
             assert web["items"] == result["items"]

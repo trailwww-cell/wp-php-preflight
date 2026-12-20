@@ -10,6 +10,12 @@ If an operator provides an exported report, use it directly. Otherwise, on an au
 wp php-preflight check --target=8.3
 ~~~
 
+### Access and site selection
+
+- **Dashboard** — Tools → PHP Preflight requires the WordPress capability `manage_options`. If the menu is missing, ask an authorized operator to export the report.
+- **WP-CLI** — The command runs with the access of the shell process. It does not check `manage_options`. Use it only with permission to inspect that installation. On multisite, confirm the intended site before running `wp --url=https://example.org/site/ php-preflight check --target=8.3`. The report omits the site URL, so keep the site association separately.
+- **Saved report** — Local validation needs only the exported file and the validator. It cannot confirm which site produced the file.
+
 The check requests no configuration changes. WP-CLI boots WordPress and other plugins may execute their own hooks. Do not install plugins or change PHP as part of the diagnostic. Without shell access, request the JSON from Tools → PHP Preflight → Export JSON. No credentials, log excerpts or customer screenshots are needed.
 
 ## Output contract
@@ -36,6 +42,10 @@ The validator checks the schema, exactly one core entry, the requested runtime a
 "Review my WP PHP Preflight JSON for PHP 8.3. Group blockers and missing requirements, explain which component needs attention first, and suggest staging tests. Do not change my site."
 
 ## 日本語
+
+管理画面の「ツール → PHP Preflight」には `manage_options` 権限が必要です。表示されない場合は権限のある担当者に診断JSONの出力を依頼してください。保存済みのファイルを手元で検証する場合、WordPressへのログインは不要です。
+
+WP-CLI版はシェルの実行権限で動作し、`manage_options` を確認しません。診断の許可を得た環境でのみ実行してください。マルチサイトでは `--url` で対象を指定します。結果にサイトURLは含まれないため、対象と診断ファイルの対応を別途記録してください。
 
 管理画面で「診断JSONを保存」を押し、必要に応じて製品名・バージョンを確認してからAIに渡します。「PHP 8.3への更新を検討中です。要件不足と情報不足を分けて、対応順とテスト項目を日本語でまとめてください。サイトの変更はしないでください」と依頼できます。デモの結果は架空です。CLI版とWeb版のPHPが違う場合があります。
 
