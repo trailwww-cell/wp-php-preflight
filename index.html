@@ -45,7 +45,12 @@
 #wppf .logs img {width:100%;height:auto}
 @media print {#wppf .logs input[type=file] {display:none!important}}
 </style>
-<body style="background:#edf3f6"><main id="wppf"></main>
+<body style="background:#edf3f6"><nav style="max-width:960px;margin:18px auto;text-align:center;font:600 15px system-ui">
+<a style="color:#086651" href="https://github.com/trailwww-cell/wp-php-preflight">★ Star on GitHub</a>
+ &nbsp; · &nbsp;
+<a style="color:#086651" href="https://github.com/trailwww-cell/wp-php-preflight/releases/latest">Download / ダウンロード</a>
+</nav><style>@media print{nav{display:none}}</style>
+<main id="wppf"></main>
 <script>
 window.wppfSnapshot = {
   demo:true, locale:location.hash === '#ja' ? 'ja' : 'en', php:'8.3.12',date:'2026-06-10 10:00 UTC',
