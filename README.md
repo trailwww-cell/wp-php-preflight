@@ -10,6 +10,8 @@
 wp php-preflight check --target=8.3 --strict
 ~~~
 
+Run `wp help php-preflight check` for usage. In 0.2.1+, `--no-strict` explicitly restores the default report-only mode. A successful non-strict command may still report blockers.
+
 Get JSON from WP-CLI or use **Export JSON** in the dashboard. The report contains PHP and component versions, declared minimums and status counts. No logs, screenshots, site URL or credentials. Inspect the inventory before sharing.
 
 [Agent guide and exit codes](docs/agents.md) · [JSON Schema](docs/report.schema.json) · [Example output](docs/example.json)

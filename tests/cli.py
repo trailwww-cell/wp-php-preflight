@@ -80,7 +80,10 @@ def main():
             assert {x["type"] for x in snapshot["items"]} >= {"core", "plugin", "theme"}
         print("Dashboard hooks and editor/admin asset visibility passed")
         command = ("php-preflight", "check")
+        help_text = wp("help", *command)
+        assert "--target=<version>" in help_text and "Exit 2" in help_text, help_text[:600]
         wp(*command, "--target=invalid", expected=1)
+        wp(*command, expected=1)
         for target, code in [("8.5", 0), ("7.0", 2), ("8.5", 3)]:
             if code == 3:
                 mu = "/var/www/html/wp-content/mu-plugins"
@@ -90,6 +93,7 @@ def main():
             args = (*command, "--target=" + target)
             result = json.loads(wp(*args, "--strict", expected=code))
             assert json.loads(wp(*args)) == result
+            assert json.loads(wp(*args, "--no-strict")) == result
             assert result["target"] == target and result["runtime"] == "cli"
             assert validate(result, target, "cli", path / "docs/report.schema.json") == code
             assert any(x["name"] == "WP PHP Preflight" for x in result["items"])
