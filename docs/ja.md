@@ -30,11 +30,24 @@ wp php-preflight check --target=8.3 --strict
 
 同じ寸法のスクリーンショットを選ぶと変化部分をピンク色で示します。最大1200万画素、各辺16384pxまで。白背景でRGBのいずれかが16を超えて変わった画素が対象です。時刻や広告などの変化も含まれます。
 
-## 配布前の動作確認
+## WordPressに接続せず診断結果を検証する
 
-Python 3.9以上とDocker（Linuxコンテナ）を使用します。リポジトリのルートで実行してください。
+リポジトリを取得し、Python 3.10以上の仮想環境で実行します。管理画面から保存したファイルを対象にした例です。
 
 ~~~sh
+python -m pip install jsonschema==4.26.0
+python tools/validate_report.py --target 8.3 --runtime web php-preflight.json
+~~~
+
+管理画面は web、WP-CLI は cli、サンプルは demo を指定します。形式、指定した出力元と対象バージョン、各判定、集計の一致を確認します。終了コードは0が最低要件を満たす、1が入力不正、2が要件不足、3が要件不足なしで情報不足ありです。ファイルの真正性や実際の動作は保証しません。
+
+## 配布前の動作確認
+
+Python 3.10以上とDocker（Linuxコンテナ）を使用します。リポジトリのルートで実行してください。
+
+~~~sh
+python -m pip install jsonschema==4.26.0
+python tests/contract.py
 python tools/build.py
 python tests/cli.py
 ~~~

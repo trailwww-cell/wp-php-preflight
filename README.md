@@ -16,6 +16,17 @@ Get JSON from WP-CLI or use **Export JSON** in the dashboard. The report contain
 
 ![Sample report with a blocking requirement, an unknown and two matching minimums](docs/report.png)
 
+### Validate an export without running WordPress
+
+From a repository checkout, use Python 3.10+ and a virtual environment. The optional offline checker verifies the schema, target, runtime, per-component decisions and summary totals. It prints only the target, runtime and counts. A consistent report does not prove authenticity or complete site coverage.
+
+~~~sh
+python -m pip install jsonschema==4.26.0
+python tools/validate_report.py --target 8.3 --runtime web php-preflight.json
+~~~
+
+Choose web for dashboard exports or cli for WP-CLI. Use demo only with sample data. Pass - instead of a filename to read stdin. Exit 0 means declared minimums met, 1 invalid input, 2 blockers and 3 unknown requirements without blockers. [The example](docs/example.json) intentionally exits 2 with --runtime demo --target 8.3.
+
 ## A five-minute rehearsal
 
 1. Back up your site and use a staging copy. Upload the release ZIP in **Plugins → Add Plugin → Upload Plugin**, activate it and open **Tools → PHP Preflight** as an administrator.
@@ -50,9 +61,11 @@ node tests/check.js
 
 ### Test the distribution
 
-Run these from a checkout with Python 3.9+ and Docker running in Linux container mode.
+Run these from a checkout with Python 3.10+ and Docker running in Linux container mode.
 
 ~~~sh
+python -m pip install jsonschema==4.26.0
+python tests/contract.py
 python tools/build.py
 python tests/cli.py
 ~~~

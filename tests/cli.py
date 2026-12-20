@@ -1,6 +1,7 @@
 """Smoke-test the built ZIP on a disposable WordPress installation with Docker."""
 import json
 import subprocess
+import sys
 import time
 import uuid
 from contextlib import ExitStack
@@ -9,6 +10,10 @@ from tempfile import TemporaryDirectory
 from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
+
+
+sys.path.insert(0, str(ROOT / "tools"))
+from validate_report import validate
 
 
 def docker(*args, expected=0):
@@ -69,7 +74,7 @@ def main():
             result = json.loads(wp(*args, "--strict", expected=code))
             assert json.loads(wp(*args)) == result
             assert result["target"] == target and result["runtime"] == "cli"
-            assert result["schema_version"] == 1
+            assert validate(result, target, "cli", path / "docs/report.schema.json") == code
             assert any(x["name"] == "WP PHP Preflight" for x in result["items"])
             assert sum(result["summary"].values()) == len(result["items"])
             if code == 3:
