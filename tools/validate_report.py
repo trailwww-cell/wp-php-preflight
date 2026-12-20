@@ -3,6 +3,7 @@ import argparse
 import json
 import re
 import sys
+from decimal import Decimal, InvalidOperation
 from pathlib import Path
 
 from jsonschema import Draft202012Validator, ValidationError
@@ -45,6 +46,14 @@ def validate(report, target, runtime, schema=SCHEMA):
     return 2 if counts["below_minimum"] else 3 if counts["unknown"] else 0
 
 
+def whole_number(token):
+    # The only numbers in this format are the schema version and item counts.
+    value = Decimal(token)
+    if value != value.to_integral_value() or not 0 <= value <= sys.maxsize:
+        raise ValueError("invalid report number")
+    return int(value)
+
+
 def unique_keys(pairs):
     result = {}
     for key, value in pairs:
@@ -65,9 +74,9 @@ def main():
         return 1 if exc.code else 0
     try:
         raw = sys.stdin.buffer.read() if args.file == "-" else Path(args.file).read_bytes()
-        data = json.loads(raw, object_pairs_hook=unique_keys)
+        data = json.loads(raw, object_pairs_hook=unique_keys, parse_float=whole_number)
         code = validate(data, args.target, args.runtime)
-    except (OSError, ValueError, ValidationError, RecursionError):
+    except (OSError, ValueError, InvalidOperation, ValidationError, RecursionError):
         print("Invalid report, inconsistent results or unexpected target/runtime.", file=sys.stderr)
         return 1
     print(json.dumps({"runtime": data["runtime"], "target": data["target"], "summary": data["summary"]}))

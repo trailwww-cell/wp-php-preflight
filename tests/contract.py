@@ -21,6 +21,9 @@ def check(report, expected, runtime="demo", target="8.3"):
 
 
 check(sample, 2, target="8.3.0")
+# A fractional counter must not round to a matching integer during JSON decoding.
+check(json.dumps(sample).replace('"unknown": 1', '"unknown": 1.00000000000000001'), 1)
+check({**sample, "summary": {**sample["summary"], "unknown": 1.0}}, 2)
 check(sample, 1, runtime="web")
 check(sample, 1, target="8.4")
 check({**sample, "schema_version": 2}, 1)
