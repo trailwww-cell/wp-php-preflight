@@ -12,3 +12,5 @@ jobs:
       - run: php -l wp-php-preflight.php
       - run: node tests/check.js
       - run: php tests/check.php
+      - run: python3 tools/build.py
+      - run: python3 tests/cli.py

@@ -48,6 +48,17 @@ php tests/check.php
 node tests/check.js
 ~~~
 
+### Test the distribution
+
+Run these from a checkout with Python 3.9+ and Docker running in Linux container mode.
+
+~~~sh
+python tools/build.py
+python tests/cli.py
+~~~
+
+The builder writes an uploadable ZIP and a self-contained HTML demo to dist/. It normalizes text line endings and ZIP timestamps. The integration test boots a disposable WordPress installation from the packaged plugin, checks normal and strict JSON output, and exercises all four exit codes. Docker downloads the WordPress, WP-CLI and MariaDB images on first use. The test publishes no ports and removes its containers, volumes and internal network on exit.
+
 Reproduction reports and small PRs are welcome. Include PHP and WordPress versions, expected and observed results, and synthetic examples only. Do not post real logs or client screenshots. Please star the project if it helped with a migration.
 
 GPL-2.0-or-later. Independent community project.

@@ -1,0 +1,81 @@
+"""Smoke-test the built ZIP on a disposable WordPress installation with Docker."""
+import json
+import subprocess
+import time
+import uuid
+from contextlib import ExitStack
+from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def docker(*args, expected=0):
+    run = subprocess.run(["docker", *args], capture_output=True, text=True, timeout=180)
+    if run.returncode != expected:
+        raise RuntimeError(f"expected {expected}, got {run.returncode}: {run.stderr}")
+    return run.stdout.strip()
+
+
+def main():
+    network = "preflight-" + uuid.uuid4().hex[:12]
+    env = ["-e", "WORDPRESS_DB_HOST=db", "-e", "WORDPRESS_DB_USER=root",
+           "-e", "WORDPRESS_DB_PASSWORD="]
+    with ExitStack() as cleanup:
+        directory = Path(cleanup.enter_context(TemporaryDirectory()))
+        with ZipFile(ROOT / "dist/wp-php-preflight.zip") as package:
+            package.extractall(directory)
+        docker("network", "create", "--internal", network)
+        cleanup.callback(docker, "network", "rm", network)
+
+        def start(*args):
+            cid = docker("run", "-d", "--network", network, *args)
+            cleanup.callback(docker, "rm", "-fv", cid)
+            return cid
+
+        db = start("--network-alias", "db", "-e", "MARIADB_ALLOW_EMPTY_ROOT_PASSWORD=yes",
+                   "-e", "MARIADB_DATABASE=wordpress", "mariadb:11.4")
+        path = directory / "wp-php-preflight"
+        site = start(*env, "-v", f"{path}:/var/www/html/wp-content/plugins/wp-php-preflight:ro",
+                     "wordpress:php8.3-apache")
+
+        def wp(*args, expected=0):
+            return docker("run", "--rm", "--network", network, "--volumes-from", site,
+                          "--user", "33:33", *env, "wordpress:cli", "wp", *args, expected=expected)
+
+        for _ in range(60):
+            try:
+                docker("exec", db, "healthcheck.sh", "--connect", "--innodb_initialized")
+                docker("exec", site, "test", "-s", "/var/www/html/wp-config.php")
+                break
+            except RuntimeError:
+                time.sleep(1)
+        else:
+            raise RuntimeError("WordPress or database not ready")
+
+        wp("core", "install", "--url=http://localhost", "--title=Sample",
+           "--admin_user=fixture", "--admin_email=fixture@example.invalid", "--skip-email")
+        wp("plugin", "activate", "wp-php-preflight")
+        command = ("php-preflight", "check")
+        wp(*command, "--target=invalid", expected=1)
+        for target, code in [("8.5", 0), ("7.0", 2), ("8.5", 3)]:
+            if code == 3:
+                mu = "/var/www/html/wp-content/mu-plugins"
+                docker("exec", site, "mkdir", "-p", mu)
+                docker("exec", site, "sh", "-c",
+                       f"echo '<?php /* Plugin Name: Fixture */' > {mu}/fixture.php")
+            args = (*command, "--target=" + target)
+            result = json.loads(wp(*args, "--strict", expected=code))
+            assert json.loads(wp(*args)) == result
+            assert result["target"] == target and result["runtime"] == "cli"
+            assert result["schema_version"] == 1
+            assert any(x["name"] == "WP PHP Preflight" for x in result["items"])
+            assert sum(result["summary"].values()) == len(result["items"])
+            if code == 3:
+                assert any(x["type"] == "mu" and x["status"] == "unknown" for x in result["items"])
+        print("WP-CLI JSON and exit codes 0, 1, 2, 3 passed")
+
+
+if __name__ == "__main__":
+    main()

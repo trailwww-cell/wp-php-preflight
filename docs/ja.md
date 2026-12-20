@@ -29,3 +29,14 @@ wp php-preflight check --target=8.3 --strict
 [AIへの依頼例と判定仕様](agents.md) ・ [サンプルJSON](example.json)
 
 同じ寸法のスクリーンショットを選ぶと変化部分をピンク色で示します。最大1200万画素、各辺16384pxまで。白背景でRGBのいずれかが16を超えて変わった画素が対象です。時刻や広告などの変化も含まれます。
+
+## 配布前の動作確認
+
+Python 3.9以上とDocker（Linuxコンテナ）を使用します。リポジトリのルートで実行してください。
+
+~~~sh
+python tools/build.py
+python tests/cli.py
+~~~
+
+dist フォルダーに配布ZIPと単体デモを生成します。検証用のWordPressでZIPの中身を読み込み、WP-CLIの診断結果と終了コードを確認します。初回はコンテナイメージを取得します。既存のWordPressサイトは使用しません。
