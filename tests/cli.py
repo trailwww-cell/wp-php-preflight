@@ -1,5 +1,6 @@
 """Smoke-test the built ZIP on a disposable WordPress installation with Docker."""
 import json
+import shutil
 import subprocess
 import sys
 import time
@@ -8,6 +9,10 @@ from contextlib import ExitStack
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from zipfile import ZipFile
+
+from playwright.sync_api import sync_playwright
+
+from browser import download
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -84,16 +89,33 @@ def main():
         assert "--target=<version>" in help_text and "Exit 2" in help_text, help_text[:600]
         wp(*command, "--target=invalid", expected=1)
         wp(*command, expected=1)
+        pw = cleanup.enter_context(sync_playwright())
+        browser = pw.chromium.launch(executable_path=shutil.which("google-chrome"))
+        cleanup.callback(browser.close)
+        page = browser.new_page(offline=True)
         for target, code in [("8.5", 0), ("7.0", 2), ("8.5", 3)]:
             if code == 3:
                 mu = "/var/www/html/wp-content/mu-plugins"
                 docker("exec", site, "mkdir", "-p", mu)
                 docker("exec", site, "sh", "-c",
                        f"echo '<?php /* Plugin Name: Fixture */' > {mu}/fixture.php")
+            if code == 3:
+                # Refresh the web inventory after the must-use plugin appears.
+                state = json.loads(docker("exec", site, "php", "/tmp/dashboard.php", "fixture"))
+                inline, = state["inline"]
+            page.goto("about:blank")
+            page.set_content('<div id="wppf"></div>')
+            page.add_script_tag(content=inline)
+            page.add_script_tag(path=str(path / "assets/app.js"))
+            page.locator(".actions label input").fill(target)
+            web = download(page, "Export JSON")
+            assert validate(web, target, "web", path / "docs/report.schema.json") == code
             args = (*command, "--target=" + target)
             result = json.loads(wp(*args, "--strict", expected=code))
             assert json.loads(wp(*args)) == result
             assert json.loads(wp(*args, "--no-strict")) == result
+            assert web["items"] == result["items"]
+            assert web["summary"] == result["summary"]
             assert result["target"] == target and result["runtime"] == "cli"
             assert validate(result, target, "cli", path / "docs/report.schema.json") == code
             assert any(x["name"] == "WP PHP Preflight" for x in result["items"])

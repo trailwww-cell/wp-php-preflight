@@ -51,12 +51,12 @@ Python 3.10以上とDocker（Linuxコンテナ）を使用します。リポジ�
 python -m pip install jsonschema==4.26.0
 python tests/contract.py
 python tools/build.py
-python tests/cli.py
 python -m pip install playwright==1.64.1
 python -m playwright install chromium
 python tests/browser.py
+python tests/cli.py
 ~~~
 
 ブラウザテストでは単体デモと配布用のJavaScript・CSSを使い、架空データでJSON出力、言語切り替え、画像比較、印刷時のログ非表示を確認します。
 
-dist フォルダーに配布ZIPと単体デモを生成します。検証用のWordPressでZIPの中身を読み込み、WP-CLIの診断結果と終了コードを確認します。初回はコンテナイメージを取得します。既存のWordPressサイトは使用しません。
+dist フォルダーに配布ZIPと単体デモを生成します。検証用のWordPressでZIPの中身を読み込み、WP-CLIの終了コードと、同じWordPress環境でブラウザ出力とコマンド出力の各項目の判定が一致することを確認します。初回はコンテナイメージを取得します。既存のWordPressサイトは使用しません。
