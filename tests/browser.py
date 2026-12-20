@@ -48,6 +48,23 @@ def main():
         with ZipFile(ROOT / "dist/wp-php-preflight.zip") as package:
             page.add_style_tag(content=package.read("wp-php-preflight/assets/style.css").decode())
             page.add_script_tag(content=package.read("wp-php-preflight/assets/app.js").decode())
+        baseline = download(page, "Save baseline")
+        assert baseline["extensions"] == ["fixture_extension"]
+        previous = {**baseline, "php": "7.4.33", "extensions": ["Fixture_Extension", "imagick"]}
+        picker = page.locator(".actions input[type=file]")
+        picker.set_input_files({"name": "previous.json", "mimeType": "application/json",
+                                "buffer": json.dumps(previous).encode()})
+        missing = page.get_by_text("Missing extensions — imagick", exact=True)
+        missing.wait_for(timeout=5000)
+        assert page.get_by_text("PHP 7.4.33 → 8.1.0").is_visible()
+        # A diagnostic report is not a server baseline. Keep the prior comparison.
+        with page.expect_event("dialog", timeout=5000) as warning:
+            page.once("dialog", lambda dialog: dialog.dismiss())
+            picker.set_input_files({"name": "report.json", "mimeType": "application/json",
+                                    "buffer": json.dumps(sample).encode()})
+        assert "Invalid baseline" in warning.value.message
+        assert missing.is_visible()
+        assert download(page, "Save baseline") == baseline
         page.locator("textarea").first.fill("PHP Warning: example private message")
         for target, expected in [("8.3", 2), ("8.4", 3)]:
             page.locator(".actions label input").fill(target)
