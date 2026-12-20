@@ -87,13 +87,13 @@ def main():
         command = ("php-preflight", "check")
         help_text = wp("help", *command)
         assert "--target=<version>" in help_text and "Exit 2" in help_text, help_text[:600]
-        wp(*command, "--target=invalid", expected=1)
-        wp(*command, expected=1)
+        assert not wp(*command, "--target=invalid", expected=1)
+        assert not wp(*command, expected=1)
         pw = cleanup.enter_context(sync_playwright())
         browser = pw.chromium.launch(executable_path=shutil.which("google-chrome"))
         cleanup.callback(browser.close)
         page = browser.new_page(offline=True)
-        for target, code in [("8.5", 0), ("7.0", 2), ("8.5", 3)]:
+        for target, code in [("8.5", 0), ("7.0", 2), ("8.5", 3), ("7.0.1", 2)]:
             if code == 3:
                 mu = "/var/www/html/wp-content/mu-plugins"
                 docker("exec", site, "mkdir", "-p", mu)
@@ -120,6 +120,9 @@ def main():
             assert validate(result, target, "cli", path / "docs/report.schema.json") == code
             assert any(x["name"] == "WP PHP Preflight" for x in result["items"])
             assert sum(result["summary"].values()) == len(result["items"])
+            if target == "7.0.1":
+                # Keep the MU fixture installed. Blockers take priority over missing metadata.
+                assert result["summary"]["below_minimum"] and result["summary"]["unknown"]
             if code == 3:
                 assert any(x["type"] == "mu" and x["status"] == "unknown" for x in result["items"])
         print("WP-CLI JSON and exit codes 0, 1, 2, 3 passed")
