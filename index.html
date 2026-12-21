@@ -1,6 +1,7 @@
 <!doctype html>
 <html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>WP PHP Preflight · Sample report</title>
+<title>WP PHP Preflight · WordPress PHP upgrade demo</title>
+<meta name="description" content="Try a WordPress PHP upgrade check with sample data. Compare plugin and theme requirements, review visual changes and export a JSON report for AI agents or CI.">
 <style>#wppf {max-width:960px;margin:24px auto;background:#fff;color:#172e3c;font:15px/1.55 system-ui,sans-serif;padding:clamp(16px,4vw,46px);border-radius:18px;box-shadow:0 12px 44px #1525360c}
 #wppf * {box-sizing:border-box}
 #wppf header,#wppf .actions {display:flex;gap:12px;align-items:center;flex-wrap:wrap}
@@ -127,6 +128,11 @@ window.wppfSnapshot = {
   const counts = [null, null];
   const shots = [null, null];
   function render() {
+    root.lang = ja ? 'ja' : 'en';
+    if (data.demo) {
+      document.documentElement.lang = root.lang;
+      document.title = t('WP PHP Preflight · WordPress PHP upgrade demo', 'WP PHP Preflight · WordPress PHP 更新診断デモ');
+    }
     root.replaceChildren();
     const header = el('header', '', root);
     el('strong', 'WP  /  PHP PREFLIGHT' + (data.demo ? '     ·     DEMO' : ''), header);
