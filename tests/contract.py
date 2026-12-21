@@ -93,16 +93,38 @@ example = guide.split("~~~python\n", 1)[1].split("\n~~~", 1)[0]
 demo = subprocess.run([sys.executable, "-c", example], cwd=ROOT, capture_output=True)
 assert demo.returncode == 0 and demo.stdout.strip() == b"Demo passed", demo.stderr
 
-# Exercise the guide with simulated WP-CLI output and the real offline validator.
-strict = guide.split("~~~python\n")[2].split("\n~~~")[0]
-fixture = """command = [sys.executable, "-c",
-           "import sys; sys.stdout.buffer.write(sys.stdin.buffer.read()); sys.exit(int(sys.argv[1]))", site]
+# Stub only WP-CLI, keeping the real validator and a different working directory.
+strict = """
+import runpy, subprocess, sys
+from pathlib import Path
+status = int(sys.argv.pop(1))
+sys.argv.pop(0)
+sys.path.insert(0, str(Path(sys.argv[0]).parent))
+run = subprocess.run
+def stub(command, **kwargs):
+    if command[0] != "wp":
+        return run(command, **kwargs)
+    assert command == ["wp", "--path=" + sys.argv[1], "php-preflight", "check", "--target=8.3", "--strict"]
+    if status == -1:
+        raise FileNotFoundError
+    return subprocess.CompletedProcess(command, status, stdout=sys.stdin.buffer.read())
+subprocess.run = stub
+runpy.run_path(sys.argv[0], run_name="__main__")
 """
-strict = strict.replace(next(line for line in strict.splitlines() if line.startswith("command = ")), fixture)
+wrapper = ROOT / "tools/check.py"
+for args in [["relative", "8.3"], [str(ROOT), "--help"], []]:
+    invalid = subprocess.run([sys.executable, str(wrapper), *args], capture_output=True)
+    assert invalid.returncode == 1 and not invalid.stdout and b"Usage:" in invalid.stderr
 cli_sample = {**sample, "runtime": "cli"}
-for status, report, expected in [(2, cli_sample, 2), (0, cli_sample, 1), (2, sample, 1), (1, cli_sample, 1)]:
+clean = {**cli_sample, "items": [core], "summary": {"below_minimum": 0, "unknown": 0, "meets_minimum": 1}}
+unknown = next(row for row in sample["items"] if row["status"] == "unknown")
+partial = {**clean, "items": [core, unknown], "summary": {**clean["summary"], "unknown": 1}}
+for status, report, expected in [
+    (0, clean, 0), (3, partial, 3), (2, cli_sample, 2),
+    (-1, cli_sample, 1), (0, cli_sample, 1), (2, sample, 1), (1, cli_sample, 1),
+]:
     result = subprocess.run(
-        [sys.executable, "-c", strict, str(status), "8.3"], cwd=ROOT,
+        [sys.executable, "-c", strict, str(status), str(wrapper), str(ROOT / "site path"), "8.3"], cwd=ROOT / "tests",
         input=json.dumps(report).encode(), capture_output=True,
     )
     assert result.returncode == expected, result.stderr

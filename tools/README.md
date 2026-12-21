@@ -44,32 +44,16 @@ On exit 1, stop the upgrade check. For `cannot read input`, check the file path 
 
 ## Verify a strict WP-CLI result
 
-Run from the checkout root with the plugin active on an authorized WordPress installation. Pass its absolute path and the target version as arguments, for example `python check.py /srv/wordpress 8.3` after saving this snippet as `check.py`. Use a trusted WP-CLI executable. A WordPress bootstrap loads site code.
+Run [check.py](check.py) with the absolute path of an authorized WordPress installation and the target PHP version. Activate the plugin first and use a trusted WP-CLI executable. A WordPress bootstrap loads site code.
 
-~~~python
-import subprocess
-import sys
-
-site, target = sys.argv[1:]
-command = ["wp", "--path=" + site, "php-preflight", "check", "--target=" + target, "--strict"]
-report = subprocess.run(command, stdout=subprocess.PIPE)
-if report.returncode not in (0, 2, 3):
-    sys.exit(1)
-verified = subprocess.run(
-    [sys.executable, "tools/validate_report.py", "--runtime", "cli", "--target", target, "-"],
-    input=report.stdout, stdout=subprocess.PIPE,
-)
-if verified.returncode != report.returncode or not verified.stdout.strip():
-    print("Strict status and report could not be verified.", file=sys.stderr)
-    sys.exit(1)
-sys.stdout.buffer.write(verified.stdout)
-sys.exit(verified.returncode)
+~~~sh
+python tools/check.py /srv/wordpress 8.3
 ~~~
 
 Only a matching result emits the validated summary. Exit 0 covers declared minimums only. Check staging and rollback readiness separately.
 
 ## WP-CLIの判定とJSONを照合する
 
-上の例をリポジトリ直下の `check.py` に保存し、実行権限のある環境で `python check.py /srv/wordpress 8.3` のパスと対象バージョンを置き換えて実行します。信頼できるWP-CLIとプラグインの有効化が必要です。WordPressの起動時にはサイトのコードも実行されます。
+実行権限のある環境で `python tools/check.py /srv/wordpress 8.3` のパスと対象バージョンを置き換えて実行します。信頼できるWP-CLIとプラグインの有効化が必要です。WordPressの起動時にはサイトのコードも実行されます。
 
 厳格モードの終了コードとJSONの再判定が一致した場合だけ集計を出力します。不一致や検証失敗は終了コード1です。終了コード0でも、本番更新の前に検証環境での動作と復旧手順を確認してください。
