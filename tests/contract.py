@@ -57,6 +57,11 @@ for rows in [[plugin], [core, core]]:
 isolated = [sys.executable, "-S", str(ROOT / "tools/validate_report.py")]
 help_run = subprocess.run([*isolated, "--help"], capture_output=True)
 assert help_run.returncode == 0 and b"Exit codes" in help_run.stdout
+for path in ("--h", "-h", "--help"):
+    mixed = subprocess.run(
+        [*isolated, "--runtime", "demo", "--target", "8.3", path], capture_output=True
+    )
+    assert mixed.returncode == 1 and not mixed.stdout and mixed.stderr
 missing = subprocess.run(
     [*isolated, "--runtime", "demo", "--target", "8.3", "-"], input=b"", capture_output=True
 )

@@ -81,6 +81,9 @@ class ExpectedValue(argparse.Action):
 
 def main():
     parser = argparse.ArgumentParser(
+        # An input path like "--h" must not turn a validation into a successful help request.
+        allow_abbrev=False,
+        add_help=len(sys.argv) == 2 and sys.argv[1] in ("-h", "--help"),
         description=__doc__,
         epilog="Exit codes: 0 declared minimums met, 1 invalid input, "
                "2 below minimum, 3 unknown minimums without blockers. "

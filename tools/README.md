@@ -26,6 +26,10 @@ if result.returncode != 2 or json.loads(result.stdout) != expected:
 print("Demo passed")
 ~~~
 
+Use full option names. Run `--help` by itself. For a filename starting with a dash, use a relative path such as `./--help`.
+
+オプション名は省略せず、ヘルプは単独で実行します。ハイフンで始まるファイル名には先頭に ./ を付けてください。
+
 Only the demo expects a blocker. For a real upgrade check, preserve the validator's status and keep diagnostics on stderr separate from JSON.
 
 On exit 1, stop the upgrade check. For `cannot read input`, check the file path and permissions. For `cannot decode JSON`, capture a complete export with stderr separate. For `schema mismatch`, compare the export format with [the schema](../docs/report.schema.json). For `cannot load report schema`, restore that file alongside the tool.
