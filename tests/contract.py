@@ -87,3 +87,21 @@ guide = (ROOT / "tools/README.md").read_text(encoding="utf-8")
 example = guide.split("~~~python\n", 1)[1].split("\n~~~", 1)[0]
 demo = subprocess.run([sys.executable, "-c", example], cwd=ROOT, capture_output=True)
 assert demo.returncode == 0 and demo.stdout.strip() == b"Demo passed", demo.stderr
+
+# Exercise the guide with simulated WP-CLI output and the real offline validator.
+strict = guide.split("~~~python\n")[2].split("\n~~~")[0]
+fixture = """command = [sys.executable, "-c",
+           "import sys; sys.stdout.buffer.write(sys.stdin.buffer.read()); sys.exit(int(sys.argv[1]))", site]
+"""
+strict = strict.replace(next(line for line in strict.splitlines() if line.startswith("command = ")), fixture)
+cli_sample = {**sample, "runtime": "cli"}
+for status, report, expected in [(2, cli_sample, 2), (0, cli_sample, 1), (2, sample, 1), (1, cli_sample, 1)]:
+    result = subprocess.run(
+        [sys.executable, "-c", strict, str(status), "8.3"], cwd=ROOT,
+        input=json.dumps(report).encode(), capture_output=True,
+    )
+    assert result.returncode == expected, result.stderr
+    if expected == 1:
+        assert not result.stdout
+    else:
+        assert json.loads(result.stdout) == {key: report[key] for key in ("runtime", "target", "summary")}
