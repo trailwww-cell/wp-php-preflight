@@ -50,9 +50,11 @@ def main():
         site = start(*env, "-v", f"{path}:/var/www/html/wp-content/plugins/wp-php-preflight:ro",
                      "wordpress:php8.3-apache")
 
+        wp_command = ("run", "--rm", "--network", network, "--volumes-from", site,
+                      "--user", "33:33", *env, "wordpress:cli", "wp")
+
         def wp(*args, expected=0):
-            return docker("run", "--rm", "--network", network, "--volumes-from", site,
-                          "--user", "33:33", *env, "wordpress:cli", "wp", *args, expected=expected)
+            return docker(*wp_command, *args, expected=expected)
 
         for _ in range(60):
             try:
@@ -112,6 +114,15 @@ def main():
             assert validate(web, target, "web", path / "docs/report.schema.json") == code
             args = (*command, "--target=" + target)
             result = json.loads(wp(*args, "--strict", expected=code))
+            # Run the agent wrapper against the same installation and compare its reduced output.
+            wrapper = subprocess.run(
+                [sys.executable, "-c",
+                 "import sys, check; sys.exit(check.check('/var/www/html', sys.argv[1], sys.argv[2:]))",
+                 target, "docker", *wp_command],
+                cwd=ROOT / "tools", timeout=180, capture_output=True,
+            )
+            assert wrapper.returncode == code, wrapper.stderr
+            assert json.loads(wrapper.stdout) == {key: result[key] for key in ("runtime", "target", "summary")}
             if code == 0:
                 # Dashboard access is role-gated. WP-CLI relies on authorized shell access.
                 scoped = wp("--url=http://localhost", "--user=editor_fixture", *args)
