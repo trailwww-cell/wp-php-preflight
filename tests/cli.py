@@ -56,6 +56,14 @@ def main():
         def wp(*args, expected=0):
             return docker(*wp_command, *args, expected=expected)
 
+        def run_wrapper(target, url):
+            return subprocess.run(
+                [sys.executable, "-c",
+                 "import sys, check; sys.exit(check.check('/var/www/html', sys.argv[1], sys.argv[3:], url=sys.argv[2]))",
+                 target, url, "docker", *wp_command],
+                cwd=ROOT / "tools", timeout=180, capture_output=True,
+            )
+
         for _ in range(60):
             try:
                 docker("exec", db, "healthcheck.sh", "--connect", "--innodb_initialized")
@@ -115,12 +123,7 @@ def main():
             args = (*command, "--target=" + target)
             result = json.loads(wp(*args, "--strict", expected=code))
             # Run the agent wrapper against the same installation and compare its reduced output.
-            wrapper = subprocess.run(
-                [sys.executable, "-c",
-                 "import sys, check; sys.exit(check.check('/var/www/html', sys.argv[1], sys.argv[2:], url='http://localhost'))",
-                 target, "docker", *wp_command],
-                cwd=ROOT / "tools", timeout=180, capture_output=True,
-            )
+            wrapper = run_wrapper(target, "http://localhost")
             assert wrapper.returncode == code, wrapper.stderr
             assert json.loads(wrapper.stdout) == {key: result[key] for key in ("runtime", "target", "summary")}
             if code == 0:
@@ -142,6 +145,25 @@ def main():
             if code == 3:
                 assert any(x["type"] == "mu" and x["status"] == "unknown" for x in result["items"])
         print("WP-CLI JSON and exit codes 0, 1, 2, 3 passed")
+
+        # The plugin is site-active on the main site. An ignored --url would
+        # incorrectly return its result for the inactive second site.
+        wp("core", "multisite-convert", "--skip-config")
+        config = ("define('MULTISITE',true);define('SUBDOMAIN_INSTALL',false);"
+                  "define('DOMAIN_CURRENT_SITE','localhost');define('PATH_CURRENT_SITE','/');"
+                  "define('SITE_ID_CURRENT_SITE',1);define('BLOG_ID_CURRENT_SITE',1);")
+        wp_command = (*wp_command[:-2], "-e", "WORDPRESS_CONFIG_EXTRA=" + config, *wp_command[-2:])
+        wp("site", "create", "--slug=second", "--email=fixture@example.invalid")
+        second = "http://localhost/second/"
+        main_result = run_wrapper("7.0", "http://localhost/")
+        assert main_result.returncode == 2, main_result.stderr
+        inactive = run_wrapper("7.0", second)
+        assert inactive.returncode == 1 and not inactive.stdout, inactive.stderr
+        wp("plugin", "activate", "wp-php-preflight", "--url=" + second)
+        active = run_wrapper("7.0", second)
+        assert active.returncode == 2 and json.loads(active.stdout)["summary"]["below_minimum"] > 0, active.stderr
+        assert b"localhost" not in active.stdout
+        print("Multisite wrapper selected the requested site before and after activation")
 
 
 if __name__ == "__main__":
