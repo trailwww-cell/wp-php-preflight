@@ -1,0 +1,35 @@
+# WP PHP Preflight for agents and CI
+
+[Agent guide](../docs/agents.md) · [判定仕様](../docs/ja.md) · [Schema](../docs/report.schema.json)
+
+## Test an integration without WordPress
+
+Run this from the checkout root with the Python 3.10+ and jsonschema 4.26.0. The [sample](../docs/example.json) contains a deliberate blocker. The validator exits 2, so a shell configured to stop on errors may stop before reading the JSON. This Python check captures both results and exits 0 only when the demo behaves as expected.
+
+~~~python
+import json
+import subprocess
+import sys
+
+result = subprocess.run(
+    [sys.executable, "tools/validate_report.py", "--runtime", "demo",
+     "--target", "8.3", "docs/example.json"],
+    stdout=subprocess.PIPE,
+)
+expected = {
+    "runtime": "demo",
+    "target": "8.3",
+    "summary": {"below_minimum": 1, "unknown": 1, "meets_minimum": 2},
+}
+if result.returncode != 2 or json.loads(result.stdout) != expected:
+    sys.exit("Unexpected demo result")
+print("Demo passed")
+~~~
+
+Only the demo expects a blocker. For a real upgrade check, preserve the validator's status and keep diagnostics on stderr separate from JSON.
+
+## WordPressなしで連携を試す
+
+[上のPython例](#test-an-integration-without-wordpress)は、Python 3.10以上と jsonschema 4.26.0 を使い、リポジトリのルートで実行します。架空の4件のうち、要件不足1件、要件不明1件、最低要件を満たすもの2件です。検証ツールが終了コード2を返し、集計も一致すると、例のプログラムは Demo passed と表示して終了コード0を返します。
+
+実際の診断では検証ツールの終了コードをそのまま扱ってください。0は全件が申告された最低要件を満たす場合、1は入力不正や検証失敗、2は要件不足あり、3は要件不足がなく要件不明ありです。エラー出力はJSONと分けて読み取ります。

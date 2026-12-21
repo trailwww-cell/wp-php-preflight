@@ -85,7 +85,7 @@ def main():
         epilog="Exit codes: 0 declared minimums met, 1 invalid input, "
                "2 below minimum, 3 unknown minimums without blockers. "
                "Example (returns 2): python tools/validate_report.py "
-               "--runtime demo --target 8.3 docs/example.json",
+               "--runtime demo --target 8.3 docs/example.json. See tools/README.md for a tested Python example.",
     )
     parser.add_argument("--runtime", required=True, action=ExpectedValue, choices=["web", "cli", "demo"],
                         help="Expected source: dashboard (web), WP-CLI (cli), or sample (demo)")

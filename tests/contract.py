@@ -71,3 +71,10 @@ matching = subprocess.run(
     capture_output=True,
 )
 assert matching.returncode == 2 and json.loads(matching.stdout)["summary"] == sample["summary"]
+
+
+# Run the tools guide's standalone example against the shipped sample.
+guide = (ROOT / "tools/README.md").read_text(encoding="utf-8")
+example = guide.split("~~~python\n", 1)[1].split("\n~~~", 1)[0]
+demo = subprocess.run([sys.executable, "-c", example], cwd=ROOT, capture_output=True)
+assert demo.returncode == 0 and demo.stdout.strip() == b"Demo passed", demo.stderr
