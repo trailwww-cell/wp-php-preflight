@@ -44,7 +44,7 @@ On exit 1, stop the upgrade check. For `cannot read input`, check the file path 
 
 ## Verify a strict WP-CLI result
 
-Run [check.py](check.py) with the absolute path of an authorized WordPress installation and the target PHP version. Activate the plugin first and use a trusted WP-CLI executable. A WordPress bootstrap loads site code.
+Run `python tools/check.py --help` to inspect prerequisites and exit codes without loading WordPress. Run [check.py](check.py) with the absolute path of an authorized WordPress installation and the target PHP version. Activate the plugin first and use a trusted WP-CLI executable. A WordPress bootstrap loads site code.
 
 ~~~sh
 python tools/check.py /srv/wordpress 8.3
@@ -54,6 +54,6 @@ Only a matching result emits the validated summary. Exit 0 covers declared minim
 
 ## WP-CLIの判定とJSONを照合する
 
-実行権限のある環境で `python tools/check.py /srv/wordpress 8.3` のパスと対象バージョンを置き換えて実行します。信頼できるWP-CLIとプラグインの有効化が必要です。WordPressの起動時にはサイトのコードも実行されます。
+`python tools/check.py --help` で、WordPressを起動せずに必要な環境と終了コードを確認できます。実行権限のある環境で `python tools/check.py /srv/wordpress 8.3` のパスと対象バージョンを置き換えて実行します。信頼できるWP-CLIとプラグインの有効化が必要です。WordPressの起動時にはサイトのコードも実行されます。
 
 厳格モードの終了コードとJSONの再判定が一致した場合だけ集計を出力します。不一致や検証失敗は終了コード1です。終了コード0でも、本番更新の前に検証環境での動作と復旧手順を確認してください。

@@ -9,6 +9,10 @@ from pathlib import Path
 SCHEMA = Path(__file__).resolve().parents[1] / "docs/report.schema.json"
 
 
+MISSING_JSONSCHEMA = ("Missing jsonschema. In this Python environment run "
+                      "python -m pip install jsonschema==4.26.0")
+
+
 class ReportMismatch(ValueError):
     """Only fixed messages may reach stderr. Never include report contents."""
 
@@ -104,8 +108,7 @@ def main():
     except ModuleNotFoundError as exc:
         if exc.name != "jsonschema":
             raise
-        print("Missing jsonschema. In this Python environment run "
-              "python -m pip install jsonschema==4.26.0", file=sys.stderr)
+        print(MISSING_JSONSCHEMA, file=sys.stderr)
         return 1
     try:
         raw = sys.stdin.buffer.read() if args.file == "-" else Path(args.file).read_bytes()

@@ -112,6 +112,15 @@ subprocess.run = stub
 runpy.run_path(sys.argv[0], run_name="__main__")
 """
 wrapper = ROOT / "tools/check.py"
+for flag in ("-h", "--help"):
+    usage = subprocess.run([sys.executable, "-S", str(wrapper), flag], capture_output=True)
+    assert usage.returncode == 0 and b"Exit codes" in usage.stdout and b"--strict" in usage.stdout
+    assert not usage.stderr
+no_schema = subprocess.run(
+    [sys.executable, "-S", str(wrapper), str(ROOT), "8.3"], capture_output=True
+)
+assert no_schema.returncode == 1 and not no_schema.stdout
+assert b"pip install jsonschema" in no_schema.stderr
 for args in [["relative", "8.3"], [str(ROOT), "--help"], []]:
     invalid = subprocess.run([sys.executable, str(wrapper), *args], capture_output=True)
     assert invalid.returncode == 1 and not invalid.stdout and b"Usage:" in invalid.stderr

@@ -1,10 +1,30 @@
 import subprocess
 import sys
+from importlib.util import find_spec
 from pathlib import Path
-from validate_report import version
+from validate_report import MISSING_JSONSCHEMA, version
+
+USAGE = "Usage: python tools/check.py ABSOLUTE_WORDPRESS_PATH PHP_VERSION"
+HELP = USAGE + """
+
+Example: python tools/check.py /srv/wordpress 8.3
+Requires Python 3.10+, jsonschema, trusted WP-CLI and active WP PHP Preflight.
+Use only on an authorized installation. WP-CLI loads site code.
+Runs wp php-preflight check --strict and validates the report locally.
+Only matching results print a JSON summary to stdout. Diagnostics go to stderr.
+
+Exit codes for checks:
+  0  All declared PHP minimums met. Test compatibility on staging.
+  1  Invalid arguments, unavailable tools, failed check or inconsistent report.
+  2  At least one declared minimum exceeds the target.
+  3  Unknown minimums with no declared blocker."""
 
 
 def check(site, target, wp=("wp",)):
+    # Avoid bootstrapping WordPress when local verification is unavailable.
+    if find_spec("jsonschema") is None:
+        print(MISSING_JSONSCHEMA, file=sys.stderr)
+        return 1
     command = [*wp, "--path=" + site, "php-preflight", "check", "--target=" + target, "--strict"]
     try:
         report = subprocess.run(command, stdout=subprocess.PIPE)
@@ -24,7 +44,10 @@ def check(site, target, wp=("wp",)):
 
 
 if __name__ == "__main__":
+    if sys.argv[1:] in (["-h"], ["--help"]):
+        print(HELP)
+        sys.exit(0)
     if len(sys.argv) != 3 or not Path(sys.argv[1]).is_absolute() or not version(sys.argv[2]):
-        sys.exit("Usage: python tools/check.py ABSOLUTE_WORDPRESS_PATH PHP_VERSION")
+        sys.exit(USAGE)
     site, target = sys.argv[1:]
     sys.exit(check(site, target))
