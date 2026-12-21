@@ -2,7 +2,7 @@
 /**
  * Plugin Name: WP PHP Preflight
  * Description: Check PHP requirements and compare WordPress environments before and after migration.
- * Version: 0.2.1
+ * Version: 0.2.2
  * Requires PHP: 7.4
  * License: GPL-2.0-or-later
  */
@@ -56,8 +56,8 @@ add_action('admin_menu', static function () {
         if (!current_user_can('manage_options')) {
             return;
         }
-        wp_enqueue_style('wppf', plugins_url('assets/style.css', __FILE__), [], '0.2.1');
-        wp_enqueue_script('wppf', plugins_url('assets/app.js', __FILE__), [], '0.2.1', true);
+        wp_enqueue_style('wppf', plugins_url('assets/style.css', __FILE__), [], '0.2.2');
+        wp_enqueue_script('wppf', plugins_url('assets/app.js', __FILE__), [], '0.2.2', true);
         wp_add_inline_script('wppf', 'window.wppfSnapshot = ' . wp_json_encode(
             snapshot(), JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_QUOT | JSON_HEX_APOS
         ) . ';', 'before');

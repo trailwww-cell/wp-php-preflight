@@ -58,6 +58,11 @@
   const counts = [null, null];
   const shots = [null, null];
   function render() {
+    root.lang = ja ? 'ja' : 'en';
+    if (data.demo) {
+      document.documentElement.lang = root.lang;
+      document.title = t('WP PHP Preflight · WordPress PHP upgrade demo', 'WP PHP Preflight · WordPress PHP 更新診断デモ');
+    }
     root.replaceChildren();
     const header = el('header', '', root);
     el('strong', 'WP  /  PHP PREFLIGHT' + (data.demo ? '     ·     DEMO' : ''), header);

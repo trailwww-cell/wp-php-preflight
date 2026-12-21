@@ -27,6 +27,7 @@ def main():
         errors = []
         page.on("pageerror", lambda error: errors.append(str(error)))
         page.goto((ROOT / "dist/preflight-demo.html").as_uri())
+        assert page.locator("html").get_attribute("lang") == "en"
         assert download(page, "Export JSON") == sample
         assert set(download(page, "Save baseline")) == {"php", "date", "extensions"}
         page.get_by_role("button", name="Try a sample layout change").click()
@@ -34,6 +35,8 @@ def main():
         page.get_by_role("button", name="日本語").click()
         page.wait_for_selector(".difference canvas")
         assert page.evaluate("document.documentElement.scrollWidth") <= 375
+        assert page.locator("html").get_attribute("lang") == "ja"
+        assert "更新" in page.title()
         assert download(page, "診断JSONを保存") == sample
         page.locator(".actions label input").fill("8.x")
         assert page.get_by_role("button", name="診断JSONを保存").is_disabled()
@@ -65,6 +68,8 @@ def main():
         assert "Invalid baseline" in warning.value.message
         assert missing.is_visible()
         assert download(page, "Save baseline") == baseline
+        assert page.locator("#wppf").get_attribute("lang") == "en"
+        assert page.locator("html").get_attribute("lang") is None
         page.locator("textarea").first.fill("PHP Warning: example private message")
         for target, expected in [("8.3", 2), ("8.4", 3)]:
             page.locator(".actions label input").fill(target)
