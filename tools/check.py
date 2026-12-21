@@ -50,6 +50,7 @@ def check(site, target, wp=("wp",), *, url=None):
     except OSError:
         sys.exit("Cannot start WP-CLI. Check that wp is on PATH.")
     if report.returncode not in (0, 2, 3):
+        print(f"WP-CLI exited with status {report.returncode}. No verified report.", file=sys.stderr)
         return 1
     verified = subprocess.run(
         [sys.executable, str(Path(__file__).resolve().with_name("validate_report.py")), "--runtime", "cli", "--target", target, "-"],

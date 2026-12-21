@@ -50,6 +50,8 @@ Run `python tools/check.py --help` to inspect prerequisites and exit codes witho
 python tools/check.py /srv/wordpress 8.3
 ~~~
 
+If WP-CLI exits with an unexpected status, the wrapper reports that status on stderr and exits with 1. Treat the result as unavailable even if WP-CLI printed JSON.
+
 On multisite, append `--url=https://example.org/site/` with the authorized site URL. Use an HTTP or HTTPS URL without credentials, query or fragment. Confirm the site separately. The JSON summary omits the URL and the inventory includes installed plugins, even inactive ones.
 
 Only a matching result emits the validated summary. Exit 0 covers declared minimums only. Check staging and rollback readiness separately.
@@ -57,6 +59,8 @@ Only a matching result emits the validated summary. Exit 0 covers declared minim
 ## WP-CLIの判定とJSONを照合する
 
 `python tools/check.py --help` で、WordPressを起動せずに必要な環境と終了コードを確認できます。実行権限のある環境で `python tools/check.py /srv/wordpress 8.3` のパスと対象バージョンを置き換えて実行します。信頼できるWP-CLIとプラグインの有効化が必要です。WordPressの起動時にはサイトのコードも実行されます。
+
+WP-CLI が想定外の終了コードを返すと、ツールは元のコードを標準エラーに表示し、1 で終了します。WP-CLI が JSON を出力していても、診断結果は未確認として扱ってください。
 
 マルチサイトでは末尾に `--url=https://example.org/site/` を追加し、利用を許可されたサイトのURLに置き換えます。認証情報、クエリ、フラグメントを含まないHTTPまたはHTTPSのURLを使ってください。集計にはURLが含まれないため、対象サイトは別途確認・記録してください。無効化中のプラグインも診断対象です。
 

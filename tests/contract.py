@@ -131,7 +131,7 @@ unknown = next(row for row in sample["items"] if row["status"] == "unknown")
 partial = {**clean, "items": [core, unknown], "summary": {**clean["summary"], "unknown": 1}}
 for status, report, expected in [
     (0, clean, 0), (3, partial, 3), (2, cli_sample, 2),
-    (-1, cli_sample, 1), (0, cli_sample, 1), (2, sample, 1), (1, cli_sample, 1),
+    (-1, cli_sample, 1), (0, cli_sample, 1), (2, sample, 1), (1, cli_sample, 1), (255, clean, 1),
 ]:
     result = subprocess.run(
         [sys.executable, "-c", strict, str(status), str(wrapper), str(ROOT / "site path"), "8.3"], cwd=ROOT / "tests",
@@ -140,6 +140,9 @@ for status, report, expected in [
     assert result.returncode == expected, result.stderr
     if expected == 1:
         assert not result.stdout
+        if status in (1, 255):
+            assert f"WP-CLI exited with status {status}.".encode() in result.stderr, result.stderr
+            assert b"site path" not in result.stderr
     else:
         assert json.loads(result.stdout) == {key: report[key] for key in ("runtime", "target", "summary")}
 
