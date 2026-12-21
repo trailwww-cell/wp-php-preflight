@@ -2,12 +2,15 @@ import subprocess
 import sys
 from importlib.util import find_spec
 from pathlib import Path
+from urllib.parse import urlsplit
 from validate_report import MISSING_JSONSCHEMA, version
 
-USAGE = "Usage: python tools/check.py ABSOLUTE_WORDPRESS_PATH PHP_VERSION"
+USAGE = "Usage: python tools/check.py ABSOLUTE_WORDPRESS_PATH PHP_VERSION [--url=SITE_URL]"
 HELP = USAGE + """
 
 Example: python tools/check.py /srv/wordpress 8.3
+Multisite: append --url=https://example.org/site/ for an authorized site.
+The summary omits the site URL. Record the selected site separately.
 Requires Python 3.10+, jsonschema, trusted WP-CLI and active WP PHP Preflight.
 Use only on an authorized installation. WP-CLI loads site code.
 Runs wp php-preflight check --strict and validates the report locally.
@@ -20,12 +23,24 @@ Exit codes for checks:
   3  Unknown minimums with no declared blocker."""
 
 
-def check(site, target, wp=("wp",)):
+def valid_site_url(url):
+    if any(ord(c) < 33 or c.isspace() or c in "\\?#" for c in url):
+        return False
+    try:
+        parts = urlsplit(url)
+        return (parts.scheme in ("http", "https") and bool(parts.hostname)
+                and parts.username is None and parts.port != 0 and not parts.netloc.endswith(":"))
+    except ValueError:
+        return False
+
+
+def check(site, target, wp=("wp",), *, url=None):
     # Avoid bootstrapping WordPress when local verification is unavailable.
     if find_spec("jsonschema") is None:
         print(MISSING_JSONSCHEMA, file=sys.stderr)
         return 1
-    command = [*wp, "--path=" + site, "php-preflight", "check", "--target=" + target, "--strict"]
+    scope = ["--url=" + url] if url else []
+    command = [*wp, "--path=" + site, *scope, "php-preflight", "check", "--target=" + target, "--strict"]
     try:
         report = subprocess.run(command, stdout=subprocess.PIPE)
     except OSError:
@@ -47,7 +62,12 @@ if __name__ == "__main__":
     if sys.argv[1:] in (["-h"], ["--help"]):
         print(HELP)
         sys.exit(0)
-    if len(sys.argv) != 3 or not Path(sys.argv[1]).is_absolute() or not version(sys.argv[2]):
+    if len(sys.argv) not in (3, 4) or not Path(sys.argv[1]).is_absolute() or not version(sys.argv[2]):
         sys.exit(USAGE)
-    site, target = sys.argv[1:]
-    sys.exit(check(site, target))
+    site, target = sys.argv[1:3]
+    url = None
+    if len(sys.argv) == 4:
+        option, _, url = sys.argv[3].partition("=")
+        if option != "--url" or not valid_site_url(url):
+            sys.exit(USAGE)
+    sys.exit(check(site, target, url=url))

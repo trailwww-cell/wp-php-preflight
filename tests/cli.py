@@ -117,7 +117,7 @@ def main():
             # Run the agent wrapper against the same installation and compare its reduced output.
             wrapper = subprocess.run(
                 [sys.executable, "-c",
-                 "import sys, check; sys.exit(check.check('/var/www/html', sys.argv[1], sys.argv[2:]))",
+                 "import sys, check; sys.exit(check.check('/var/www/html', sys.argv[1], sys.argv[2:], url='http://localhost'))",
                  target, "docker", *wp_command],
                 cwd=ROOT / "tools", timeout=180, capture_output=True,
             )
