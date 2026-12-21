@@ -53,3 +53,21 @@ missing = subprocess.run(
 )
 assert missing.returncode == 1 and not missing.stdout
 assert b"pip install jsonschema" in missing.stderr and b"Traceback" not in missing.stderr
+
+
+# A wrapper and caller can both supply options. Neither may silently override the other.
+for option, value in [("--target", "8.4"), ("--runtime", "web")]:
+    conflict = subprocess.run(
+        [sys.executable, str(ROOT / "tools/validate_report.py"), option, value,
+         "--runtime=demo", "--target=8.3", "-"],
+        input=json.dumps(sample).encode(), capture_output=True,
+    )
+    assert conflict.returncode == 1 and not conflict.stdout
+    assert option.encode() in conflict.stderr and b"conflicting" in conflict.stderr
+
+matching = subprocess.run(
+    [sys.executable, str(ROOT / "tools/validate_report.py"), "--runtime", "demo",
+     "--target", "8.3", "--runtime=demo", "--target=8.3.0", str(ROOT / "docs/example.json")],
+    capture_output=True,
+)
+assert matching.returncode == 2 and json.loads(matching.stdout)["summary"] == sample["summary"]

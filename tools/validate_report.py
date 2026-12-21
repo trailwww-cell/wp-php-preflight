@@ -67,6 +67,18 @@ def unique_keys(pairs):
     return result
 
 
+class ExpectedValue(argparse.Action):
+    """Reject conflicting expectations before reading the report."""
+
+    def __call__(self, parser, namespace, values, option_string=None):
+        previous = getattr(namespace, self.dest)
+        if previous is not None and previous != values:
+            if self.dest == "target" and version(previous) is not None and version(previous) == version(values):
+                return
+            raise argparse.ArgumentError(self, "conflicting values")
+        setattr(namespace, self.dest, values)
+
+
 def main():
     parser = argparse.ArgumentParser(
         description=__doc__,
@@ -75,9 +87,10 @@ def main():
                "Example (returns 2): python tools/validate_report.py "
                "--runtime demo --target 8.3 docs/example.json",
     )
-    parser.add_argument("--runtime", required=True, choices=["web", "cli", "demo"],
+    parser.add_argument("--runtime", required=True, action=ExpectedValue, choices=["web", "cli", "demo"],
                         help="Expected source: dashboard (web), WP-CLI (cli), or sample (demo)")
-    parser.add_argument("--target", required=True, help="Expected PHP version, e.g. 8.3 or 8.3.12")
+    parser.add_argument("--target", required=True, action=ExpectedValue,
+                        help="Expected PHP version, e.g. 8.3 or 8.3.12")
     parser.add_argument("file", help="JSON file or - for stdin")
     try:
         args = parser.parse_args()
