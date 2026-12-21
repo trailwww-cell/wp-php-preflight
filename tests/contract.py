@@ -150,6 +150,7 @@ scoped = subprocess.run(
 assert scoped.returncode == 0 and json.loads(scoped.stdout)["summary"] == clean["summary"], scoped.stderr
 assert b"example.org" not in scoped.stdout
 for option in ["--url=", "--url=/site/", "--url=https://user@example.org/", "--url=https://example.org/?x",
+               "--url=https://./", "--url=https://.example.org/", "--url=https://example..org/site/",
                "--url=http://example.org:bad", "--url=https://[", "--url=https://example.org/a b", "--debug"]:
     invalid = subprocess.run(
         [sys.executable, "-S", str(wrapper), str(ROOT), "8.3", option], capture_output=True

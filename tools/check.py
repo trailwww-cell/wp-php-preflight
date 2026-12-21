@@ -28,7 +28,11 @@ def valid_site_url(url):
         return False
     try:
         parts = urlsplit(url)
-        return (parts.scheme in ("http", "https") and bool(parts.hostname)
+        # urlsplit accepts empty DNS labels, which cannot select a site reliably.
+        host = parts.hostname or ""
+        if not all(host.removesuffix(".").split(".")):
+            return False
+        return (parts.scheme in ("http", "https")
                 and parts.username is None and parts.port != 0 and not parts.netloc.endswith(":"))
     except ValueError:
         return False
