@@ -28,8 +28,12 @@ print("Demo passed")
 
 Only the demo expects a blocker. For a real upgrade check, preserve the validator's status and keep diagnostics on stderr separate from JSON.
 
+On exit 1, stop the upgrade check. For `cannot read input`, check the file path and permissions. For `cannot decode JSON`, capture a complete export with stderr separate. For `schema mismatch`, compare the export format with [the schema](../docs/report.schema.json). For `cannot load report schema`, restore that file alongside the tool.
+
 ## WordPressなしで連携を試す
 
 [上のPython例](#test-an-integration-without-wordpress)は、Python 3.10以上と jsonschema 4.26.0 を使い、リポジトリのルートで実行します。架空の4件のうち、要件不足1件、要件不明1件、最低要件を満たすもの2件です。検証ツールが終了コード2を返し、集計も一致すると、例のプログラムは Demo passed と表示して終了コード0を返します。
 
 実際の診断では検証ツールの終了コードをそのまま扱ってください。0は全件が申告された最低要件を満たす場合、1は入力不正や検証失敗、2は要件不足あり、3は要件不足がなく要件不明ありです。エラー出力はJSONと分けて読み取ります。
+
+終了コード1では更新判定を中断します。`cannot read input` ならファイルの場所と読み取り権限を確認し、`cannot decode JSON` ならエラー出力を分けて再取得します。`schema mismatch` なら出力形式を[スキーマ](../docs/report.schema.json)と照合し、`cannot load report schema` ならスキーマファイルを元の場所に戻します。

@@ -97,7 +97,7 @@ def main():
     except SystemExit as exc:
         return 1 if exc.code else 0
     try:
-        from jsonschema import ValidationError
+        from jsonschema import SchemaError, ValidationError
     except ModuleNotFoundError as exc:
         if exc.name != "jsonschema":
             raise
@@ -106,13 +106,27 @@ def main():
         return 1
     try:
         raw = sys.stdin.buffer.read() if args.file == "-" else Path(args.file).read_bytes()
+    except OSError:
+        print("Invalid report: cannot read input.", file=sys.stderr)
+        return 1
+    try:
         data = json.loads(raw, object_pairs_hook=unique_keys, parse_float=whole_number)
+    except ReportMismatch as exc:
+        print(f"Invalid report: {exc}.", file=sys.stderr)
+        return 1
+    except (ValueError, InvalidOperation, RecursionError):
+        print("Invalid report: cannot decode JSON.", file=sys.stderr)
+        return 1
+    try:
         code = validate(data, args.target, args.runtime)
     except ReportMismatch as exc:
         print(f"Invalid report: {exc}.", file=sys.stderr)
         return 1
-    except (OSError, ValueError, InvalidOperation, ValidationError, RecursionError):
-        print("Invalid report: cannot read JSON or schema validation failed.", file=sys.stderr)
+    except ValidationError:
+        print("Invalid report: schema mismatch.", file=sys.stderr)
+        return 1
+    except (OSError, ValueError, RecursionError, SchemaError):
+        print("Invalid report: cannot load report schema.", file=sys.stderr)
         return 1
     print(json.dumps({"runtime": data["runtime"], "target": data["target"], "summary": data["summary"]}))
     return code

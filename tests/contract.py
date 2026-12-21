@@ -22,6 +22,15 @@ def check(report, expected, runtime="demo", target="8.3", reason=None):
         assert json.loads(run.stdout)["summary"] == report["summary"]
 
 
+unreadable = subprocess.run(
+    [sys.executable, str(ROOT / "tools/validate_report.py"), "--runtime", "demo",
+     "--target", "8.3", str(ROOT / "docs/example.json/private.json")], capture_output=True
+)
+assert unreadable.returncode == 1 and not unreadable.stdout
+assert unreadable.stderr.strip() == b"Invalid report: cannot read input."
+check('{"private":', 1, reason="cannot decode JSON")
+check({"private": "example"}, 1, reason="schema mismatch")
+
 check(sample, 2, target="8.3.0")
 # A fractional counter must not round to a matching integer during JSON decoding.
 check(json.dumps(sample).replace('"unknown": 1', '"unknown": 1.00000000000000001'), 1)
