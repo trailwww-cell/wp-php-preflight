@@ -4,7 +4,7 @@
 
 ## Portable agent skill
 
-[Download the agent ZIP / AI専用ZIP](https://github.com/trailwww-cell/wp-php-preflight/releases/download/skill-v1.0.3/wp-php-preflight-skill.zip) · Requires Python 3.10+ and jsonschema 4.26.0.
+[Download the agent ZIP / AI専用ZIP](https://github.com/trailwww-cell/wp-php-preflight/releases/download/skill-v1.0.4/wp-php-preflight-skill.zip) · Requires Python 3.10+ and jsonschema 4.26.0.
 
 Extract the download, open the folder containing `SKILL.md`, and review its instructions. Use Python 3.10+ in an isolated environment. The demo runs locally without WordPress or credentials. If the dependency is missing, install it in that environment with `python -m pip install jsonschema==4.26.0`.
 
@@ -76,7 +76,7 @@ python tools/check.py /srv/wordpress 8.3
 
 If WP-CLI exits with an unexpected status, the wrapper reports that status on stderr and exits with 1. Treat the result as unavailable even if WP-CLI printed JSON.
 
-On multisite, append `--url=https://example.org/site/` with the authorized site URL. Use an HTTP or HTTPS URL without credentials, query or fragment. Use the literal hostname. Percent encoding is allowed in the path. Confirm the site separately. The JSON summary omits the URL.
+On multisite, append `--url=https://example.org/site/` with the authorized site URL. Use an HTTP or HTTPS URL without credentials, query or fragment. Use the literal hostname. Each percent sign in the path must introduce two hexadecimal digits (for example, %20 for a space). Confirm the site separately. The JSON summary omits the URL.
 
 The selected site’s inventory includes WordPress core, active plugins (including network-active plugins), must-use plugins, the active theme and its parent. Inactive plugins and drop-ins are excluded. A plugin with Requires PHP only in readme.txt has an unknown minimum because the check uses the main plugin file’s header. Do not activate plugins to inspect them.
 
@@ -88,7 +88,7 @@ Only a matching result emits the validated summary. Exit 0 covers declared minim
 
 WP-CLI が想定外の終了コードを返すと、ツールは元のコードを標準エラーに表示し、1 で終了します。WP-CLI が JSON を出力していても、診断結果は未確認として扱ってください。
 
-マルチサイトでは末尾に `--url=https://example.org/site/` を追加し、利用を許可されたサイトのURLに置き換えます。認証情報、クエリ、フラグメントを含まないHTTPまたはHTTPSのURLを使ってください。ホスト名はそのまま指定し、パーセントエンコードはパス内で使えます。集計にはURLが含まれないため、対象サイトは別途確認・記録してください。
+マルチサイトでは末尾に `--url=https://example.org/site/` を追加し、利用を許可されたサイトのURLに置き換えます。認証情報、クエリ、フラグメントを含まないHTTPまたはHTTPSのURLを使ってください。ホスト名はそのまま指定し、パス内の % の後には16進数を2桁指定してください（空白なら %20）。集計にはURLが含まれないため、対象サイトは別途確認・記録してください。
 
 対象は選択したサイトの WordPress 本体、有効なプラグイン（ネットワーク有効化を含む）、必須プラグイン、使用中のテーマと親テーマです。無効なプラグインとドロップインは対象外です。プラグインの最低要件はメイン PHP ファイルのヘッダーから読み取るため、readme.txt にしか Requires PHP がない場合は不明になります。診断のためにプラグインを有効化しないでください。
 

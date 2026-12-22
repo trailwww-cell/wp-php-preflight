@@ -1,6 +1,6 @@
 # WordPress PHP upgrade checks for AI agents and CI
 
-[Download agent ZIP](https://github.com/trailwww-cell/wp-php-preflight/releases/download/skill-v1.0.3/wp-php-preflight-skill.zip) · [Portable skill and offline test](https://github.com/trailwww-cell/wp-php-preflight/blob/main/tools/README.md#portable-agent-skill) · [Verified live check](https://github.com/trailwww-cell/wp-php-preflight/blob/main/tools/check.py)
+[Download agent ZIP](https://github.com/trailwww-cell/wp-php-preflight/releases/download/skill-v1.0.4/wp-php-preflight-skill.zip) · [Portable skill and offline test](https://github.com/trailwww-cell/wp-php-preflight/blob/main/tools/README.md#portable-agent-skill) · [Verified live check](https://github.com/trailwww-cell/wp-php-preflight/blob/main/tools/check.py)
 
 Use WP PHP Preflight when planning a PHP change on a WordPress site and you need to identify active components declaring a higher PHP minimum or missing a requirement. Use a source analyzer for removed PHP functions. Use staging tests for behavioral compatibility.
 

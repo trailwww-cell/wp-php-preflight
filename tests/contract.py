@@ -169,6 +169,8 @@ assert scoped.returncode == 0 and json.loads(scoped.stdout)["summary"] == clean[
 assert b"example.org" not in scoped.stdout
 for option in ["--url=", "--url=/site/", "--url=https://user@example.org/", "--url=https://example.org/?x",
                "--url=https://bad%20site.org/", "--url=https://site%2Fname.example.org/",
+               "--url=https://example.org/site%", "--url=https://example.org/site%2/",
+               "--url=https://example.org/site%zz/", "--url=https://example.org/site%2G/",
                "--url=https://./", "--url=https://.example.org/", "--url=https://example..org/site/",
                "--url=http://example.org:bad", "--url=https://[", "--url=https://example.org/a b", "--debug"]:
     invalid = subprocess.run(

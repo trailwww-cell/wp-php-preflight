@@ -1,3 +1,4 @@
+import re
 import subprocess
 import sys
 from importlib.util import find_spec
@@ -32,6 +33,8 @@ def valid_site_url(url):
         host = parts.hostname or ""
         # WP-CLI needs a literal site host. Encoded paths are still allowed.
         if "%" in host and ":" not in host:
+            return False
+        if re.search(r"%(?![0-9a-fA-F]{2})", parts.path):
             return False
         if not all(host.removesuffix(".").split(".")):
             return False
