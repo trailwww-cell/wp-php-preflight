@@ -1,4 +1,5 @@
 import json
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -114,6 +115,19 @@ guide = (ROOT / "tools/README.md").read_text(encoding="utf-8")
 example = guide.split("~~~python\n", 1)[1].split("\n~~~", 1)[0]
 demo = subprocess.run([sys.executable, "-c", example], cwd=ROOT, capture_output=True)
 assert demo.returncode == 0 and demo.stdout.strip() == b"Demo passed", demo.stderr
+
+# Exercise the PowerShell guide under strict native error handling when available.
+if shutil.which("pwsh") and shutil.which("python"):
+    block = guide.split("~~~powershell\n", 1)[1].split("\n~~~", 1)[0]
+    strict_shell = "$ErrorActionPreference = 'Stop'; $PSNativeCommandUseErrorActionPreference = $true; "
+    for target, expected in (("8.3", 0), ("8.4", 1)):
+        command = strict_shell + block.replace("--target 8.3", "--target " + target)
+        command += "\nif (!$PSNativeCommandUseErrorActionPreference) { throw 'Preference leaked' }"
+        run = subprocess.run(["pwsh", "-NoProfile", "-Command", command], cwd=ROOT, capture_output=True)
+        assert run.returncode == expected, run.stderr
+        assert (run.stdout.strip() == b"Demo passed") == (expected == 0)
+        if expected:
+            assert b"Unexpected demo exit code 1" in run.stderr, run.stderr
 
 # Stub only WP-CLI, keeping the real validator and a different working directory.
 strict = """

@@ -50,11 +50,35 @@ if result.returncode != 2 or json.loads(result.stdout) != expected:
 print("Demo passed")
 ~~~
 
+### PowerShell 7 demo / PowerShell 7 での動作確認
+
+Run this block in the extracted folder containing SKILL.md. The sample deliberately includes one blocker. Keep the native error preference local so PowerShell can read the JSON even when the validator exits 2.
+
+AI専用ZIPを展開して SKILL.md のあるフォルダで実行します。サンプルには要件不足が1件あるため、終了コード2と集計の両方を確認します。Demo passed はサンプルの検証成功を表します。実際のサイトで終了コード2が出た場合は、PHP更新を進める前に要件不足を解消してください。
+
+~~~powershell
+& {
+    $ErrorActionPreference = 'Stop'
+    $PSNativeCommandUseErrorActionPreference = $false
+    $raw = python tools/validate_report.py --runtime demo --target 8.3 docs/example.json
+    if ($LASTEXITCODE -ne 2) { throw "Unexpected demo exit code $LASTEXITCODE" }
+    $report = $raw | ConvertFrom-Json
+    if ($report.runtime -cne 'demo' -or $report.target -ne '8.3' -or
+        $report.summary.below_minimum -ne 1 -or $report.summary.unknown -ne 1 -or
+        $report.summary.meets_minimum -ne 2) { throw 'Unexpected demo result' }
+    'Demo passed'
+}
+~~~
+
+The validator leaves $LASTEXITCODE at 2 on a successful demo. For CI that forwards the last native exit code, use the Python example above.
+
+デモ成功時も $LASTEXITCODE は 2 です。最後の外部コマンドの終了コードをそのまま返す CI では、上の Python 例を使ってください。
+
 Use full option names. Run `--help` by itself. For a filename starting with a dash, use a relative path such as `./--help`.
 
 オプション名は省略せず、ヘルプは単独で実行します。ハイフンで始まるファイル名には先頭に ./ を付けてください。
 
-Only the demo expects a blocker. For a real upgrade check, preserve the validator's status and keep diagnostics on stderr separate from JSON.
+Only this demo treats exit 2 as a successful test. For a real upgrade check, preserve the validator's status and keep diagnostics on stderr separate from JSON.
 
 On exit 1, stop the upgrade check. For `cannot read input`, check the file path and permissions. For `cannot decode JSON`, capture a complete export with stderr separate. For `schema mismatch`, compare the export format with [the schema](../docs/report.schema.json). For `cannot load report schema`, restore that file alongside the tool.
 
