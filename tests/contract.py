@@ -57,6 +57,19 @@ for rows in [[plugin], [core, core]]:
 
 # A fresh Python environment should still explain the command and dependencies.
 isolated = [sys.executable, "-S", str(ROOT / "tools/validate_report.py")]
+# Invalid targets must fail even if the report producer has not written or closed stdin.
+with subprocess.Popen(
+    [sys.executable, str(ROOT / "tools/validate_report.py"), "--target", "8.x", "--runtime", "cli", "-"],
+    stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+) as pending:
+    try:
+        assert pending.wait(timeout=5) == 1
+    finally:
+        if pending.poll() is None:
+            pending.kill()
+    assert not pending.stdout.read()
+    assert b"--target requires a PHP version" in pending.stderr.read()
+
 help_run = subprocess.run([*isolated, "--help"], capture_output=True)
 assert help_run.returncode == 0 and b"Exit codes" in help_run.stdout
 for path in ("--h", "-h", "--help"):

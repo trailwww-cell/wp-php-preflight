@@ -8,7 +8,7 @@ From the source checkout, Python 3.10+ with jsonschema 4.26.0 can run the exampl
 
 ## Portable agent skill
 
-[Download the agent ZIP / AI専用ZIP](https://github.com/trailwww-cell/wp-php-preflight/releases/download/skill-v1.0.0/wp-php-preflight-skill.zip) · Requires Python 3.10+ and jsonschema 4.26.0.
+[Download the agent ZIP / AI専用ZIP](https://github.com/trailwww-cell/wp-php-preflight/releases/download/skill-v1.0.1/wp-php-preflight-skill.zip) · Requires Python 3.10+ and jsonschema 4.26.0.
 
 To build from source, review the [skill](../skills/wp-php-preflight/SKILL.md) and run `python tools/build_skill.py` from the repository root. Extract `dist/wp-php-preflight-skill.zip` and open the extracted wp-php-preflight folder. Run the command below before registering that folder with a compatible agent. The WordPress upload is a separate download.
 
@@ -17,6 +17,10 @@ To build from source, review the [skill](../skills/wp-php-preflight/SKILL.md) an
 ~~~sh
 python tools/validate_report.py --runtime demo --target 8.3 docs/example.json
 ~~~
+
+Use a numeric target such as `8.3` or `8.3.12`. A wildcard like `8.x` exits with status 1 before the validator reads a file or waits for stdin.
+
+更新先は `8.3` や `8.3.12` のように数字で指定します。`8.x` などを指定すると、ファイルや標準入力を読み込む前に終了コード 1 を返します。
 
 ## Capture the demo result
 

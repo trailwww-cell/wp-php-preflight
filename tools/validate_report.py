@@ -101,6 +101,8 @@ def main():
     parser.add_argument("file", help="JSON file or - for stdin")
     try:
         args = parser.parse_args()
+        if version(args.target) is None:
+            parser.error("--target requires a PHP version such as 8.3 or 8.3.12")
     except SystemExit as exc:
         return 1 if exc.code else 0
     try:
