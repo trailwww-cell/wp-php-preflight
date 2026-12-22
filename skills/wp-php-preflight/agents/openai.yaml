@@ -1,0 +1,4 @@
+interface:
+  display_name: "WP PHP Preflight"
+  short_description: "Check WordPress PHP requirements before upgrading"
+  default_prompt: "Use $wp-php-preflight to review declared PHP minimums for my WordPress upgrade and list blockers and unknowns."

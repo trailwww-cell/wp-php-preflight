@@ -2,6 +2,8 @@ import json
 import subprocess
 import sys
 from pathlib import Path
+from tempfile import TemporaryDirectory
+from zipfile import ZipFile
 
 ROOT = Path(__file__).resolve().parents[1]
 sample = json.loads((ROOT / "docs/example.json").read_text(encoding="utf-8"))
@@ -160,3 +162,26 @@ for option in ["--url=", "--url=/site/", "--url=https://user@example.org/", "--u
     )
     assert invalid.returncode == 1 and not invalid.stdout and b"Usage:" in invalid.stderr
     assert b"example.org" not in invalid.stderr and b"Traceback" not in invalid.stderr
+
+# Exercise the extracted bundle without importing tools from the checkout.
+with TemporaryDirectory() as tmp:
+    sys.path.insert(0, str(ROOT / "tools"))
+    from build_skill import build
+
+    archive = build(Path(tmp))
+    with ZipFile(archive) as bundle:
+        bundle.extractall(tmp)
+    folder = Path(tmp) / "wp-php-preflight"
+    instructions = (folder / "SKILL.md").read_text(encoding="utf-8")
+    assert (folder / "agents/openai.yaml").is_file()
+    assert (folder / "LICENSE").is_file()
+    help_result = subprocess.run([sys.executable, "tools/check.py", "--help"], cwd=folder, capture_output=True)
+    assert help_result.returncode == 0 and b"--strict" in help_result.stdout
+    for source in ("demo", "web", "cli"):
+        args = ["tools/validate_report.py", "--runtime", source, "--target", "8.3", "docs/example.json"]
+        result = subprocess.run([sys.executable, *args], cwd=folder, capture_output=True)
+        if source == "demo":
+            assert "python " + " ".join(args) in instructions
+            assert result.returncode == 2 and json.loads(result.stdout)["summary"] == sample["summary"]
+        else:
+            assert result.returncode == 1 and not result.stdout

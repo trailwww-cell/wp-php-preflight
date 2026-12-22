@@ -4,6 +4,22 @@
 
 ## Test an integration without WordPress
 
+From the source checkout, Python 3.10+ with jsonschema 4.26.0 can run the example below.
+
+## Portable agent skill
+
+[Download the agent ZIP / AI専用ZIP](https://github.com/trailwww-cell/wp-php-preflight/releases/download/skill-v1.0.0/wp-php-preflight-skill.zip) · Requires Python 3.10+ and jsonschema 4.26.0.
+
+To build from source, review the [skill](../skills/wp-php-preflight/SKILL.md) and run `python tools/build_skill.py` from the repository root. Extract `dist/wp-php-preflight-skill.zip` and open the extracted wp-php-preflight folder. Run the command below before registering that folder with a compatible agent. The WordPress upload is a separate download.
+
+自分で作成する場合はソース一式の最上位で `python tools/build_skill.py` を実行します。生成された `dist/wp-php-preflight-skill.zip` を展開し、wp-php-preflight フォルダで次のコマンドを試してください。終了コード 2 はサンプルに PHP 8.4 が必要な項目があるためです。対応するAIには展開したフォルダを登録します。WordPress にアップロードする ZIP は別です。
+
+~~~sh
+python tools/validate_report.py --runtime demo --target 8.3 docs/example.json
+~~~
+
+## Capture the demo result
+
 Run this from the checkout root with Python 3.10+ and jsonschema 4.26.0. The [sample](../docs/example.json) contains a deliberate blocker. The validator exits 2, so a shell configured to stop on errors may stop before reading the JSON. This Python check captures both results and exits 0 only when the demo behaves as expected.
 
 ~~~python

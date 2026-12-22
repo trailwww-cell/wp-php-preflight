@@ -1,5 +1,7 @@
 # WP PHP Preflight 日本語ガイド
 
+[AI専用ZIPを入手](https://github.com/trailwww-cell/wp-php-preflight/releases/download/skill-v1.0.0/wp-php-preflight-skill.zip) · [AI向けの手順](https://github.com/trailwww-cell/wp-php-preflight/blob/main/skills/wp-php-preflight/SKILL.md) ・ [専用ZIPの作成とオフライン診断](https://github.com/trailwww-cell/wp-php-preflight/blob/main/tools/README.md#portable-agent-skill)
+
 [サンプルを試す](https://trailwww-cell.github.io/wp-php-preflight/#ja) ・ [プラグインを入手](https://github.com/trailwww-cell/wp-php-preflight/releases/latest/download/wp-php-preflight.zip)
 
 PHP 7.4以上のWordPressで動作します。事前にバックアップと切り戻し手順を用意し、検証環境でお使いください。
