@@ -2,29 +2,33 @@
 
 [Agent guide](../docs/agents.md) · [判定仕様](../docs/ja.md) · [Schema](../docs/report.schema.json)
 
-## Test an integration without WordPress
-
-From the source checkout, Python 3.10+ with jsonschema 4.26.0 can run the example below.
-
 ## Portable agent skill
 
 [Download the agent ZIP / AI専用ZIP](https://github.com/trailwww-cell/wp-php-preflight/releases/download/skill-v1.0.1/wp-php-preflight-skill.zip) · Requires Python 3.10+ and jsonschema 4.26.0.
 
-To build from source, review the [skill](../skills/wp-php-preflight/SKILL.md) and run `python tools/build_skill.py` from the repository root. Extract `dist/wp-php-preflight-skill.zip` and open the extracted wp-php-preflight folder. Run the command below before registering that folder with a compatible agent. The WordPress upload is a separate download.
+Extract the download, open the folder containing `SKILL.md`, and review its instructions. Use Python 3.10+ in an isolated environment. The demo runs locally without WordPress or credentials. If the dependency is missing, install it in that environment with `python -m pip install jsonschema==4.26.0`.
 
-自分で作成する場合はソース一式の最上位で `python tools/build_skill.py` を実行します。生成された `dist/wp-php-preflight-skill.zip` を展開し、wp-php-preflight フォルダで次のコマンドを試してください。終了コード 2 はサンプルに PHP 8.4 が必要な項目があるためです。対応するAIには展開したフォルダを登録します。WordPress にアップロードする ZIP は別です。
+ダウンロードした ZIP を展開し、`SKILL.md` のあるフォルダを開いて手順を確認します。Python 3.10 以上の仮想環境で、必要に応じて `python -m pip install jsonschema==4.26.0` を実行してください。デモには WordPress もログイン情報も不要です。
 
 ~~~sh
 python tools/validate_report.py --runtime demo --target 8.3 docs/example.json
 ~~~
 
+**Expected result** — Exit 2 with one blocker, one unknown and two items meeting their minimums. Sample Booking requires PHP 8.4. This is a fictional report. Use the [Python example below](#test-an-integration-without-wordpress) if your automation treats every nonzero exit as a failure.
+
+**期待する結果** — 終了コード 2、要件不足 1 件、不明 1 件、最低要件を満たすもの 2 件です。架空の Sample Booking が PHP 8.4 を必要とするためです。終了コード 0 が必要な動作確認には、下の Python 例を使います。
+
+Register the extracted folder with a compatible agent after checking the result. For a source build, run `python tools/build_skill.py` at the checkout root and extract `dist/wp-php-preflight-skill.zip`. The WordPress upload is separate.
+
+確認後、対応する AI に展開したフォルダを登録します。ソースから作成する場合はリポジトリ直下で `python tools/build_skill.py` を実行し、`dist/wp-php-preflight-skill.zip` を展開します。WordPress にアップロードする ZIP は別です。
+
 Use a numeric target such as `8.3` or `8.3.12`. A wildcard like `8.x` exits with status 1 before the validator reads a file or waits for stdin.
 
 更新先は `8.3` や `8.3.12` のように数字で指定します。`8.x` などを指定すると、ファイルや標準入力を読み込む前に終了コード 1 を返します。
 
-## Capture the demo result
+## Test an integration without WordPress
 
-Run this from the checkout root with Python 3.10+ and jsonschema 4.26.0. The [sample](../docs/example.json) contains a deliberate blocker. The validator exits 2, so a shell configured to stop on errors may stop before reading the JSON. This Python check captures both results and exits 0 only when the demo behaves as expected.
+Run this from the extracted folder or checkout root with Python 3.10+ and jsonschema 4.26.0. The [sample](../docs/example.json) contains a deliberate blocker. The validator exits 2, so a shell configured to stop on errors may stop before reading the JSON. This Python check captures both results and exits 0 only when the demo behaves as expected.
 
 ~~~python
 import json
@@ -56,7 +60,7 @@ On exit 1, stop the upgrade check. For `cannot read input`, check the file path 
 
 ## WordPressなしで連携を試す
 
-[上のPython例](#test-an-integration-without-wordpress)は、Python 3.10以上と jsonschema 4.26.0 を使い、リポジトリのルートで実行します。架空の4件のうち、要件不足1件、要件不明1件、最低要件を満たすもの2件です。検証ツールが終了コード2を返し、集計も一致すると、例のプログラムは Demo passed と表示して終了コード0を返します。
+[上のPython例](#test-an-integration-without-wordpress)は、Python 3.10以上と jsonschema 4.26.0 を使い、展開したフォルダまたはリポジトリのルートで実行します。検証ツールが終了コード2を返し、集計も一致すると、例のプログラムは Demo passed と表示して終了コード0を返します。
 
 実際の診断では検証ツールの終了コードをそのまま扱ってください。0は全件が申告された最低要件を満たす場合、1は入力不正や検証失敗、2は要件不足あり、3は要件不足がなく要件不明ありです。エラー出力はJSONと分けて読み取ります。
 

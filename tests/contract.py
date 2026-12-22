@@ -185,6 +185,9 @@ with TemporaryDirectory() as tmp:
     with ZipFile(archive) as bundle:
         bundle.extractall(tmp)
     folder = Path(tmp) / "wp-php-preflight"
+    # The downloaded ZIP should support the same CI smoke test as the checkout.
+    portable = subprocess.run([sys.executable, "-c", example], cwd=folder, capture_output=True)
+    assert portable.returncode == 0 and portable.stdout.strip() == b"Demo passed", portable.stderr
     instructions = (folder / "SKILL.md").read_text(encoding="utf-8")
     assert (folder / "agents/openai.yaml").is_file()
     assert (folder / "LICENSE").is_file()
@@ -194,7 +197,8 @@ with TemporaryDirectory() as tmp:
         args = ["tools/validate_report.py", "--runtime", source, "--target", "8.3", "docs/example.json"]
         result = subprocess.run([sys.executable, *args], cwd=folder, capture_output=True)
         if source == "demo":
-            assert "python " + " ".join(args) in instructions
+            command = "python " + " ".join(args)
+            assert command in instructions and command in guide
             assert result.returncode == 2 and json.loads(result.stdout)["summary"] == sample["summary"]
         else:
             assert result.returncode == 1 and not result.stdout
