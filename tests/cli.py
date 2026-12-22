@@ -146,6 +146,21 @@ def main():
                 assert any(x["type"] == "mu" and x["status"] == "unknown" for x in result["items"])
         print("WP-CLI JSON and exit codes 0, 1, 2, 3 passed")
 
+        # A readme alone is not a PHP declaration in WordPress plugin metadata.
+        fixture = "/var/www/html/wp-content/plugins/readme-only"
+        docker("exec", site, "mkdir", "-p", fixture)
+        docker("exec", site, "sh", "-c",
+               f"echo '<?php /* Plugin Name: Readme Only */' > {fixture}/readme-only.php && "
+               f"echo 'Requires PHP: 9.9' > {fixture}/readme.txt")
+        before = json.loads(wp(*command, "--target=8.5"))
+        assert not any(item["name"] == "Readme Only" for item in before["items"])
+        wp("plugin", "activate", "readme-only")
+        after = json.loads(wp(*command, "--target=8.5", "--strict", expected=3))
+        item, = [entry for entry in after["items"] if entry["name"] == "Readme Only"]
+        assert item["minimum"] == "" and item["status"] == "unknown"
+        assert after["summary"]["unknown"] == before["summary"]["unknown"] + 1
+        print("Inactive plugin excluded and readme-only minimum reported as unknown after activation")
+
         # The plugin is site-active on the main site. An ignored --url would
         # incorrectly return its result for the inactive second site.
         wp("core", "multisite-convert", "--skip-config")
