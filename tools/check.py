@@ -30,6 +30,9 @@ def valid_site_url(url):
         parts = urlsplit(url)
         # urlsplit accepts empty DNS labels, which cannot select a site reliably.
         host = parts.hostname or ""
+        # WP-CLI needs a literal site host. Encoded paths are still allowed.
+        if "%" in host and ":" not in host:
+            return False
         if not all(host.removesuffix(".").split(".")):
             return False
         return (parts.scheme in ("http", "https")

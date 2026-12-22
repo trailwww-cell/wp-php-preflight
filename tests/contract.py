@@ -119,7 +119,7 @@ run = subprocess.run
 def stub(command, **kwargs):
     if command[0] != "wp":
         return run(command, **kwargs)
-    scope = ["--url=https://example.org/site/"] if len(sys.argv) == 4 else []
+    scope = ["--url=https://example.org/site%20name/"] if len(sys.argv) == 4 else []
     assert command == ["wp", "--path=" + sys.argv[1], *scope, "php-preflight", "check", "--target=8.3", "--strict"]
     if status == -1:
         raise FileNotFoundError
@@ -162,12 +162,13 @@ for status, report, expected in [
         assert json.loads(result.stdout) == {key: report[key] for key in ("runtime", "target", "summary")}
 
 scoped = subprocess.run(
-    [sys.executable, "-c", strict, "0", str(wrapper), str(ROOT), "8.3", "--url=https://example.org/site/"],
+    [sys.executable, "-c", strict, "0", str(wrapper), str(ROOT), "8.3", "--url=https://example.org/site%20name/"],
     input=json.dumps(clean).encode(), capture_output=True,
 )
 assert scoped.returncode == 0 and json.loads(scoped.stdout)["summary"] == clean["summary"], scoped.stderr
 assert b"example.org" not in scoped.stdout
 for option in ["--url=", "--url=/site/", "--url=https://user@example.org/", "--url=https://example.org/?x",
+               "--url=https://bad%20site.org/", "--url=https://site%2Fname.example.org/",
                "--url=https://./", "--url=https://.example.org/", "--url=https://example..org/site/",
                "--url=http://example.org:bad", "--url=https://[", "--url=https://example.org/a b", "--debug"]:
     invalid = subprocess.run(
