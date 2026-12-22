@@ -33,6 +33,13 @@ assert unreadable.stderr.strip() == b"Invalid report: cannot read input."
 check('{"private":', 1, reason="cannot decode JSON")
 check({"private": "example"}, 1, reason="schema mismatch")
 
+for invalid in ("\ud800", "\udfff"):
+    broken = json.loads(json.dumps(sample))
+    broken["items"][0]["name"] = "private" + invalid
+    check(broken, 1, reason="cannot decode JSON")
+unicode_sample = json.loads(json.dumps(sample))
+unicode_sample["items"][0]["name"] = "WordPress \U0001f30f"
+check(unicode_sample, 2)
 check(sample, 2, target="8.3.0")
 # A fractional counter must not round to a matching integer during JSON decoding.
 check(json.dumps(sample).replace('"unknown": 1', '"unknown": 1.00000000000000001'), 1)

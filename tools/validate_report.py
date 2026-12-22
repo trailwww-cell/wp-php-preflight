@@ -67,6 +67,10 @@ def unique_keys(pairs):
     for key, value in pairs:
         if key in result:
             raise ReportMismatch("duplicate key")
+        # json.loads accepts lone surrogate escapes that PHP cannot decode.
+        key.encode("utf-8")
+        if isinstance(value, str):
+            value.encode("utf-8")
         result[key] = value
     return result
 

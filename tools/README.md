@@ -4,7 +4,7 @@
 
 ## Portable agent skill
 
-[Download the agent ZIP / AI専用ZIP](https://github.com/trailwww-cell/wp-php-preflight/releases/download/skill-v1.0.4/wp-php-preflight-skill.zip) · Requires Python 3.10+ and jsonschema 4.26.0.
+[Download the agent ZIP / AI専用ZIP](https://github.com/trailwww-cell/wp-php-preflight/releases/download/skill-v1.0.5/wp-php-preflight-skill.zip) · Requires Python 3.10+ and jsonschema 4.26.0.
 
 Extract the download, open the folder containing `SKILL.md`, and review its instructions. Use Python 3.10+ in an isolated environment. The demo runs locally without WordPress or credentials. If the dependency is missing, install it in that environment with `python -m pip install jsonschema==4.26.0`.
 
