@@ -234,6 +234,19 @@ with TemporaryDirectory() as tmp:
     assert (folder / "LICENSE").is_file()
     help_result = subprocess.run([sys.executable, "tools/check.py", "--help"], cwd=folder, capture_output=True)
     assert help_result.returncode == 0 and b"--strict" in help_result.stdout
+    # Exercise the installed wrapper and its sibling validator from outside the ZIP.
+    # Only WP-CLI is stubbed. A disagreeing status must never release a summary.
+    for status, report, expected in [(0, clean, 0), (2, cli_sample, 2), (3, partial, 3), (0, partial, 1)]:
+        installed = subprocess.run(
+            [sys.executable, "-c", strict, str(status), str(folder / "tools/check.py"),
+             str(folder / "site path"), "8.3", "--url=https://example.org/site%20name/"],
+            cwd=tmp, input=json.dumps(report).encode(), capture_output=True,
+        )
+        assert installed.returncode == expected, installed.stderr
+        if expected == 1:
+            assert not installed.stdout and b"could not be verified" in installed.stderr
+        else:
+            assert json.loads(installed.stdout) == {key: report[key] for key in ("runtime", "target", "summary")}
     for source in ("demo", "web", "cli"):
         args = ["tools/validate_report.py", "--runtime", source, "--target", "8.3", "docs/example.json"]
         result = subprocess.run([sys.executable, *args], cwd=folder, capture_output=True)
