@@ -4,11 +4,17 @@
 
 ## Portable agent skill
 
-[Download the agent ZIP / AI専用ZIP](https://github.com/trailwww-cell/wp-php-preflight/releases/download/skill-v1.0.5/wp-php-preflight-skill.zip) · Requires Python 3.10+ and jsonschema 4.26.0.
+[Download the agent ZIP / AI専用ZIP](https://github.com/trailwww-cell/wp-php-preflight/releases/download/skill-v1.0.6/wp-php-preflight-skill.zip) · Requires Python 3.10+ and jsonschema 4.26.0.
 
 Extract the download, open the folder containing `SKILL.md`, and review its instructions. Use Python 3.10+ in an isolated environment. The demo runs locally without WordPress or credentials. If the dependency is missing, install it in that environment with `python -m pip install jsonschema==4.26.0`.
 
 ダウンロードした ZIP を展開し、`SKILL.md` のあるフォルダを開いて手順を確認します。Python 3.10 以上の仮想環境で、必要に応じて `python -m pip install jsonschema==4.26.0` を実行してください。デモには WordPress もログイン情報も不要です。
+
+Run `python tools/self_test.py` for an offline installation check. It takes no arguments and exits 0 only if the bundled demo returns the expected blocker and counts. This tests the agent tools without loading a site.
+
+展開したフォルダで `python tools/self_test.py` を実行すると、サンプルの終了コードと集計を自動で照合します。終了コード0はツールの動作確認に成功したことを示します。実際のサイトの更新可否は判定しません。
+
+To inspect the underlying demo result directly / デモの判定結果を直接確認する場合
 
 ~~~sh
 python tools/validate_report.py --runtime demo --target 8.3 docs/example.json

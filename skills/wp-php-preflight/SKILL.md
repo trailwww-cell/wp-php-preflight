@@ -13,7 +13,7 @@ The selected site’s inventory includes WordPress core, active plugins (includi
 
 - **Saved export**. Prefer the supplied file. For Tools → PHP Preflight → Export JSON (requires manage_options), run `python tools/validate_report.py --runtime web --target 8.3 report.json`. Use cli for a WP-CLI export. Confirm provenance separately. A demo or baseline cannot establish site readiness.
 - **Authorized live check**. Only with permission to load site code, trusted WP-CLI and the plugin already active, run `python tools/check.py /absolute/wordpress/path 8.3`. For multisite append `--url=https://example.org/site/` with the confirmed site. WP-CLI runs as the shell user and loads hooks. It can use a different PHP version from the web server. Do not install, activate or change site settings as part of diagnosis.
-- **Offline trial**. Run `python tools/validate_report.py --runtime demo --target 8.3 docs/example.json`. Expect exit 2. Sample Booking requires 8.4 and Custom Forms has no declared minimum.
+- **Offline trial**. To verify the installation, run `python tools/self_test.py` without arguments. Exit 0 confirms the bundled demo only. Run `python tools/validate_report.py --runtime demo --target 8.3 docs/example.json`. Expect exit 2. Sample Booking requires 8.4 and Custom Forms has no declared minimum.
 
 ## Interpret the result
 

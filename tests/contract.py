@@ -223,6 +223,12 @@ with TemporaryDirectory() as tmp:
     # The downloaded ZIP should support the same CI smoke test as the checkout.
     portable = subprocess.run([sys.executable, "-c", example], cwd=folder, capture_output=True)
     assert portable.returncode == 0 and portable.stdout.strip() == b"Demo passed", portable.stderr
+    # Invoke from outside the bundle. No site or caller-supplied report is accepted.
+    self_test = [sys.executable, str(folder / "tools/self_test.py")]
+    offline = subprocess.run(self_test, cwd=tmp, capture_output=True)
+    assert offline.returncode == 0 and b"Demo passed" in offline.stdout, offline.stderr
+    unexpected = subprocess.run([*self_test, "report.json"], cwd=tmp, capture_output=True)
+    assert unexpected.returncode == 1 and not unexpected.stdout
     instructions = (folder / "SKILL.md").read_text(encoding="utf-8")
     assert (folder / "agents/openai.yaml").is_file()
     assert (folder / "LICENSE").is_file()
@@ -237,3 +243,7 @@ with TemporaryDirectory() as tmp:
             assert result.returncode == 2 and json.loads(result.stdout)["summary"] == sample["summary"]
         else:
             assert result.returncode == 1 and not result.stdout
+    assert "python tools/self_test.py" in instructions and "python tools/self_test.py" in guide
+    (folder / "docs/example.json").write_text("{}", encoding="utf-8")
+    broken = subprocess.run(self_test, cwd=tmp, capture_output=True)
+    assert broken.returncode == 1 and not broken.stdout

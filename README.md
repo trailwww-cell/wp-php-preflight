@@ -6,7 +6,7 @@
 
 ## For AI assistants and CI
 
-[Download agent ZIP](https://github.com/trailwww-cell/wp-php-preflight/releases/download/skill-v1.0.5/wp-php-preflight-skill.zip) · [Portable agent skill](https://github.com/trailwww-cell/wp-php-preflight/blob/main/skills/wp-php-preflight/SKILL.md) · [Build and test offline](https://github.com/trailwww-cell/wp-php-preflight/blob/main/tools/README.md#portable-agent-skill) · [Validated WP-CLI wrapper](https://github.com/trailwww-cell/wp-php-preflight/blob/main/tools/check.py)
+[Download agent ZIP](https://github.com/trailwww-cell/wp-php-preflight/releases/download/skill-v1.0.6/wp-php-preflight-skill.zip) · [Portable agent skill](https://github.com/trailwww-cell/wp-php-preflight/blob/main/skills/wp-php-preflight/SKILL.md) · [Build and test offline](https://github.com/trailwww-cell/wp-php-preflight/blob/main/tools/README.md#portable-agent-skill) · [Validated WP-CLI wrapper](https://github.com/trailwww-cell/wp-php-preflight/blob/main/tools/check.py)
 
 ~~~sh
 wp php-preflight check --target=8.3 --strict

@@ -3,7 +3,7 @@ from pathlib import Path
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
 ROOT = Path(__file__).resolve().parents[1]
-FILES = ("SKILL.md", "agents/openai.yaml", "tools/check.py", "tools/validate_report.py",
+FILES = ("SKILL.md", "agents/openai.yaml", "tools/check.py", "tools/self_test.py", "tools/validate_report.py",
          "docs/example.json", "docs/report.schema.json", "LICENSE")
 
 

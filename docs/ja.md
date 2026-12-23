@@ -1,6 +1,8 @@
 # WP PHP Preflight 日本語ガイド
 
-[AI専用ZIPを入手](https://github.com/trailwww-cell/wp-php-preflight/releases/download/skill-v1.0.5/wp-php-preflight-skill.zip) · [AI向けの手順](https://github.com/trailwww-cell/wp-php-preflight/blob/main/skills/wp-php-preflight/SKILL.md) ・ [専用ZIPの作成とオフライン診断](https://github.com/trailwww-cell/wp-php-preflight/blob/main/tools/README.md#portable-agent-skill)
+[AI専用ZIPを入手](https://github.com/trailwww-cell/wp-php-preflight/releases/download/skill-v1.0.6/wp-php-preflight-skill.zip) · [AI向けの手順](https://github.com/trailwww-cell/wp-php-preflight/blob/main/skills/wp-php-preflight/SKILL.md) ・ [専用ZIPの作成とオフライン診断](https://github.com/trailwww-cell/wp-php-preflight/blob/main/tools/README.md#portable-agent-skill)
+
+AI専用ZIPを展開し、`SKILL.md` のあるフォルダで `python tools/self_test.py` を実行します。Python 3.10 以上と jsonschema 4.26.0 が必要です。終了コード0は同梱サンプルの検証成功を示します。サイトへの接続はありません。
 
 [サンプルを試す](https://trailwww-cell.github.io/wp-php-preflight/#ja) ・ [プラグインを入手](https://github.com/trailwww-cell/wp-php-preflight/releases/latest/download/wp-php-preflight.zip)
 
