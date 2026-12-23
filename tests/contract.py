@@ -116,6 +116,17 @@ example = guide.split("~~~python\n", 1)[1].split("\n~~~", 1)[0]
 demo = subprocess.run([sys.executable, "-c", example], cwd=ROOT, capture_output=True)
 assert demo.returncode == 0 and demo.stdout.strip() == b"Demo passed", demo.stderr
 
+# A CI shell must print the summary even for nonzero diagnostic decisions.
+if shutil.which("sh"):
+    block = "set -e\n" + guide.split("~~~sh\nset -e\n", 1)[1].split("\n~~~", 1)[0]
+    for code, output, expected in [(0, "{}", 0), (2, "{}", 2), (3, "{}", 3),
+                                   (1, "", 1), (127, "unexpected", 1), (2, "", 1)]:
+        stub = 'python() { echo "$OUTPUT"; return "$CODE"; }\n'
+        run = subprocess.run(["sh", "-c", "OUTPUT=$1; CODE=$2; " + stub + block, "ci", output, str(code)],
+                             capture_output=True)
+        assert run.returncode == expected, run.stderr
+        assert run.stdout.strip() == (b"" if expected == 1 else b"{}")
+
 # Exercise the PowerShell guide under strict native error handling when available.
 if shutil.which("pwsh") and shutil.which("python"):
     block = guide.split("~~~powershell\n", 1)[1].split("\n~~~", 1)[0]

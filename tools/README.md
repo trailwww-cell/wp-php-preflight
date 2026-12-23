@@ -98,6 +98,22 @@ Run `python tools/check.py --help` to inspect prerequisites and exit codes witho
 python tools/check.py /srv/wordpress 8.3
 ~~~
 
+**POSIX shell CI with `set -e`** — Run this as a script step. Replace the path and target first. The script prints the verified summary before returning the original decision to CI. A missing summary or an unexpected status fails the check with exit 1.
+
+**`set -e` を使う CI** では、下の例をシェルスクリプトのステップとして実行します。パスと更新先を置き換えてください。検証済みの集計を表示してから、判定結果を終了コード 0・2・3 で CI に返します。集計が空の場合や想定外の終了コードは 1 として扱います。
+
+~~~sh
+set -e
+check_rc=0
+summary=$(python tools/check.py /srv/wordpress 8.3) || check_rc=$?
+case "$check_rc" in
+    0|2|3) test -n "$summary" || exit 1 ;;
+    *) exit 1 ;;
+esac
+printf '%s\n' "$summary"
+exit "$check_rc"
+~~~
+
 If WP-CLI exits with an unexpected status, the wrapper reports that status on stderr and exits with 1. Treat the result as unavailable even if WP-CLI printed JSON.
 
 On multisite, append `--url=https://example.org/site/` with the authorized site URL. Use an HTTP or HTTPS URL without credentials, query or fragment. Use the literal hostname. Each percent sign in the path must introduce two hexadecimal digits (for example, %20 for a space). Confirm the site separately. The JSON summary omits the URL.
