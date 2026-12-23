@@ -6,6 +6,15 @@
 
 [Download the agent ZIP / AI専用ZIP](https://github.com/trailwww-cell/wp-php-preflight/releases/download/skill-v1.0.6/wp-php-preflight-skill.zip) · Requires Python 3.10+ and jsonschema 4.26.0.
 
+Both ZIPs contain a folder named `wp-php-preflight/`. Extract them into separate directories so their files stay separate. Only upload `wp-php-preflight.zip` to WordPress. Keep the agent files outside the web root.
+
+どちらの ZIP も展開すると `wp-php-preflight/` フォルダができます。ファイルが混ざらないよう、展開先を分けてください。WordPress にアップロードするのは `wp-php-preflight.zip` のみです。AI 専用のファイルはウェブ公開フォルダの外に置いてください。
+
+| ZIP | Example path after extraction / 展開後のパス例 |
+| --- | --- |
+| `wp-php-preflight-skill.zip` | `agents/wp-php-preflight/SKILL.md` |
+| `wp-php-preflight.zip` | `plugins/wp-php-preflight/wp-php-preflight.php` |
+
 Extract the download, open the folder containing `SKILL.md`, and review its instructions. Use Python 3.10+ in an isolated environment. The demo runs locally without WordPress or credentials. If the dependency is missing, install it in that environment with `python -m pip install jsonschema==4.26.0`.
 
 ダウンロードした ZIP を展開し、`SKILL.md` のあるフォルダを開いて手順を確認します。Python 3.10 以上の仮想環境で、必要に応じて `python -m pip install jsonschema==4.26.0` を実行してください。デモには WordPress もログイン情報も不要です。
