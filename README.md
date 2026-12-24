@@ -53,6 +53,14 @@ In the [demo](https://trailwww-cell.github.io/wp-php-preflight/), choose **Try a
 
 ![Example of highlighted changed pixels](docs/diff.png)
 
+## Optional paid WordPress support
+
+WP PHP Preflight is free. If a plugin reports an unknown minimum, check its release notes and test it on staging before changing production PHP. An unknown result alone does not mean a plugin is broken.
+
+If you need help, TRAIL LLC can review declared blockers, test critical flows such as forms on staging, and quote fixes or ongoing maintenance separately. [Request a quote from TRAIL](https://trail.llc/contact/?service=maintenance) (Japanese form). Mention **WP PHP Preflight**, your current and planned PHP versions, and what needs to keep working. For example, “PHP 8.1 to 8.3, two unknown plugins, please test our booking form.”
+
+Keep credentials, backups, logs and full reports private. Use GitHub issues for reproducible plugin bugs with synthetic data.
+
 ## Contribute
 
 PHP 7.4+ and a modern browser. Run the following from the project root with PHP and Node.js installed.
