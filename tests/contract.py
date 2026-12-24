@@ -176,15 +176,18 @@ cli_sample = {**sample, "runtime": "cli"}
 clean = {**cli_sample, "items": [core], "summary": {"below_minimum": 0, "unknown": 0, "meets_minimum": 1}}
 unknown = next(row for row in sample["items"] if row["status"] == "unknown")
 partial = {**clean, "items": [core, unknown], "summary": {**clean["summary"], "unknown": 1}}
+# Never let an agent act on a summary when the strict exit and report disagree.
+strict_reports = {0: clean, 2: cli_sample, 3: partial}
 for status, report, expected in [
-    (0, clean, 0), (3, partial, 3), (2, cli_sample, 2),
-    (-1, cli_sample, 1), (0, cli_sample, 1), (2, sample, 1), (1, cli_sample, 1), (255, clean, 1),
+    *((status, report, code if status == code else 1)
+      for status in strict_reports for code, report in strict_reports.items()),
+    (-1, cli_sample, 1), (2, sample, 1), (1, cli_sample, 1), (255, clean, 1),
 ]:
     result = subprocess.run(
         [sys.executable, "-c", strict, str(status), str(wrapper), str(ROOT / "site path"), "8.3"], cwd=ROOT / "tests",
         input=json.dumps(report).encode(), capture_output=True,
     )
-    assert result.returncode == expected, result.stderr
+    assert result.returncode == expected, (status, report["summary"], result.stderr)
     if expected == 1:
         assert not result.stdout
         if status in (1, 255):
